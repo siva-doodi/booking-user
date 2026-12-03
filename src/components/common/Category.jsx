@@ -23,11 +23,11 @@ const defaultCategories = [
 function getCategoryUrlSlug(category) {
   const slugMap = {
     "beauty-parlour": "beauty",
-    hospital: "hospitals",
+    hospital: "hospital",
     saloon: "salons",
   };
 
-  return slugMap[category.slug] || category.slug;
+  return  category.slug;
 }
 
 const ICONS = {
@@ -244,7 +244,7 @@ export default function Category({ categories = defaultCategories }) {
               >
                 <Link
                   draggable={false}
-                  href={`/category/${getCategoryUrlSlug(c)}-${c.category_id}`}
+                  href={`/category/${getCategoryUrlSlug(c)}`}
                   data-category-id={c.category_id}
                   className={`group relative flex h-full flex-col items-center gap-2 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134a8e]/40 sm:min-h-[148px] sm:items-stretch sm:justify-between sm:overflow-hidden sm:rounded-md sm:border sm:bg-gradient-to-br sm:to-white sm:p-5 sm:text-left sm:transition sm:duration-300 sm:hover:-translate-y-1 sm:hover:shadow-lg motion-reduce:sm:hover:translate-y-0 ${tone.card}`}
                 >

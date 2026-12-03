@@ -1,5 +1,3 @@
-"use client";
-
 import Link from "next/link";
 
 function StarIcon() {
@@ -15,168 +13,63 @@ function StarIcon() {
   );
 }
 
-// Static card data
-const staticServices = [
-  {
-    id: 1,
-    name: "Nova Healthcare Private Limited",
-    serviceName: "General Physician",
-    type: "Hospital",
-    area: "Ameerpet,",
-    rating: 4.8,
-    reviews: 120,
-    price: 500,
-    oldPrice: 700,
-    duration: 60,
-    status: "Available for booking",
-    open: true,
-    image: "https://images.unsplash.com/photo-1538108149393-fbbd81895907?w=600",
-    serviceId: "general-physician",
-  },
-  {
-    id: 2,
-    name: "Elite Medicare Hospital",
-    serviceName: "Specialist Consultation",
-    type: "Hospital",
-    area: "Madhura Nagar, ",
-    rating: 4.6,
-    reviews: 95,
-    price: 800,
-    oldPrice: 1000,
-    duration: 45,
-    status: "Available for booking",
-    open: true,
-    image: "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=600",
-    serviceId: "specialist-consultation",
-  },
-  {
-    id: 3,
-    name: "City Care Hospital",
-    serviceName: "Health Checkup",
-    type: "Hospital",
-    area: "SR Nagar, ",
-    rating: 4.5,
-    reviews: 80,
-    price: 1000,
-    oldPrice: 1200,
-    duration: 60,
-    status: "Available for booking",
-    open: true,
-    image: "https://images.unsplash.com/photo-1586773860418-d37222d8fce3?w=600",
-    serviceId: "health-checkup",
-  },
-  {
-    id: 4,
-    name: "Urban Car Wash",
-    serviceName: "Premium Car Wash",
-    type: "Car Wash",
-    area: "Balkampet, ",
-    rating: 4.7,
-    reviews: 110,
-    price: 499,
-    oldPrice: 699,
-    duration: 45,
-    status: "Available for booking",
-    open: true,
-    image: "https://images.unsplash.com/photo-1607860108855-64acf2078ed9?w=600",
-    serviceId: "premium-car-wash",
-  },
-  {
-    id: 5,
-    name: "Premium Auto Spa",
-    serviceName: "Interior Cleaning",
-    type: "Car Wash",
-    area: "Ameerpet, ",
-    rating: 4.4,
-    reviews: 65,
-    price: 799,
-    oldPrice: 999,
-    duration: 60,
-    status: "Available for booking",
-    open: true,
-    image: "https://images.unsplash.com/photo-1520340356584-f9917d1eea6f?w=600",
-    serviceId: "interior-cleaning",
-  },
-  {
-    id: 6,
-    name: "Beauty Studio",
-    serviceName: "Facial Treatment",
-    type: "Beauty Parlour",
-    area: "Kukatpally, ",
-    rating: 4.8,
-    reviews: 150,
-    price: 599,
-    oldPrice: 799,
-    duration: 45,
-    status: "Available for booking",
-    open: true,
-    image: "https://images.unsplash.com/photo-1560066984-138dadb4c035?w=600",
-    serviceId: "facial-treatment",
-  },
-  {
-    id: 7,
-    name: "Style Salon",
-    serviceName: "Hair Styling",
-    type: "Salon",
-    area: "Madhapur, ",
-    rating: 4.5,
-    reviews: 90,
-    price: 399,
-    oldPrice: 599,
-    duration: 30,
-    status: "Available for booking",
-    open: true,
-    image: "https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?w=600",
-    serviceId: "hair-styling",
-  },
-  {
-    id: 8,
-    name: "Pet Care Center",
-    serviceName: "Pet Grooming",
-    type: "Pet Care",
-    area: "Miyapur, ",
-    rating: 4.6,
-    reviews: 75,
-    price: 699,
-    oldPrice: 899,
-    duration: 60,
-    status: "Available for booking",
-    open: true,
-    image: "https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?w=600",
-    serviceId: "pet-grooming",
-  },
-];
+function LocationIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      className="h-3.5 w-3.5 shrink-0"
+      aria-hidden="true"
+    >
+      <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z" />
+      <circle cx="12" cy="9.5" r="2.5" />
+    </svg>
+  );
+}
 
-// Individual static card
 function ServiceItem({ item }) {
-  const href = `/service/${item.serviceId}`;
+  const href = `/service/${item.business_id}`;
+
+  const image = item.image_url || item.image_urls?.[0];
+
+  const rating =
+    typeof item.rating === "number" ? item.rating : null;
+
+  const location = [
+    item.address,
+    item.city,
+  ]
+    .filter(Boolean)
+    .join(", ");
+
+  const branchName = item.branches?.[0]?.branch_name;
 
   return (
-    <article className="flex h-full flex-col rounded-md border border-white  p-1.5 shadow-[0_2px_10px_-2px_rgba(19,74,142,0.18)] transition duration-300 sm:p-2 sm:hover:-translate-y-1 sm:hover:shadow-[0_14px_28px_-14px_rgba(19,74,142,0.4)]">
+    <article className="flex h-full flex-col rounded-md border border-white p-1.5 shadow-[0_2px_10px_-2px_rgba(19,74,142,0.18)] transition duration-300 sm:p-2 sm:hover:-translate-y-1 sm:hover:shadow-[0_14px_28px_-14px_rgba(19,74,142,0.4)]">
 
       {/* Image */}
       <div className="group relative aspect-square overflow-hidden rounded-sm bg-gradient-to-br from-[#e6edf9] to-[#cfdcf3] sm:aspect-[4/3]">
-        <Link
-          href={href}
-          tabIndex={-1}
-          aria-hidden="true"
-          className="block h-full w-full"
-        >
-          <img
-            src={item.image}
-            alt={item.serviceName}
-            loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-          />
-        </Link>
-
-        {/* Book Button */}
-        <Link
-          href={`${href}/book`}
-          className="absolute bottom-2 right-2 rounded-md border border-[#134a8e] bg-white px-3 py-1 text-[12px] font-bold text-[#134a8e] shadow-sm transition hover:bg-[#134a8e] hover:text-white sm:px-4 sm:text-[13px]"
-        >
-          Book
-        </Link>
+        {image ? (
+          <Link
+            href={href}
+            tabIndex={-1}
+            aria-hidden="true"
+            className="block h-full w-full"
+          >
+            <img
+              src={image}
+              alt={item.name || "Business"}
+              loading="lazy"
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+          </Link>
+        ) : (
+          <div className="flex h-full w-full items-center justify-center px-3 text-center text-sm font-medium text-[#134a8e]">
+            {item.name}
+          </div>
+        )}
       </div>
 
       {/* Details */}
@@ -189,64 +82,55 @@ function ServiceItem({ item }) {
         </h3>
 
         <p className="mt-1 line-clamp-1 text-[12px] text-slate-500">
-          {item.serviceName}
+          {item.category_name || item.category?.name || "Service"}
         </p>
 
         {/* Rating */}
         <div className="mt-1.5 flex items-center justify-between gap-2 text-[12px]">
-          <span className="flex items-center gap-1 font-bold text-slate-800">
-            <StarIcon />
-            {item.rating.toFixed(1)}
-            <span className="font-normal text-slate-500">
-              ({item.reviews})
+          {rating !== null ? (
+            <span className="flex items-center gap-1 font-bold text-slate-800">
+              <StarIcon />
+              {rating.toFixed(1)}
             </span>
-          </span>
-
-          <span className="shrink-0 text-slate-500">
-            {item.area}
-          </span>
+          ) : (
+            <span className="text-[11px] text-slate-400">
+              No ratings yet
+            </span>
+          )}
         </div>
 
-        {/* Availability */}
-        <p className="mt-1.5 flex items-center gap-1.5 text-[11px] font-medium text-emerald-600">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-          {item.status}
+        {/* Location */}
+        <p className="mt-1.5 flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
+          <LocationIcon />
+          <span className="truncate">
+            {branchName || location || "Location available"}
+          </span>
         </p>
 
-        {/* Price */}
-        <div className="mt-auto flex items-center justify-between gap-2 pt-2.5">
-          <div className="flex items-center gap-2">
-            <span className="rounded bg-[#134a8e] px-2 py-0.5 text-[12px] font-bold text-white sm:text-[13px]">
-              ₹{item.price.toLocaleString("en-IN")}
-            </span>
-
-            <span className="text-[12px] text-slate-400 line-through">
-              ₹{item.oldPrice.toLocaleString("en-IN")}
-            </span>
-          </div>
-
-          <span className="shrink-0 text-[10px] text-slate-400">
-            {item.duration} min
-          </span>
+        {/* Book */}
+        <div className="mt-auto flex justify-end pt-2.5">
+          <Link
+            href={`${href}/book`}
+            className="rounded-md border border-[#134a8e] bg-[#134a8e] px-4 py-1.5 text-[11px] font-bold text-white transition hover:bg-white hover:text-[#134a8e] sm:text-[12px]"
+          >
+            Book Now
+          </Link>
         </div>
       </div>
     </article>
   );
 }
 
-// Main component
 export default function ServiceCard({
   title,
   button,
   buttonLink = "/services",
+  businesses = [],
 }) {
-  if (!staticServices.length) return null;
-
   return (
     <section className="w-full bg-white py-5 sm:py-8">
       <div className="mx-auto w-full max-w-[1628px] px-4 sm:px-6 lg:px-20">
 
-        {/* Optional Title and Button */}
         {(title || button) && (
           <div className="mb-4 flex items-center justify-between">
             {title && (
@@ -266,15 +150,24 @@ export default function ServiceCard({
           </div>
         )}
 
-        {/* Existing Cards UI - unchanged */}
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
-          {staticServices.map((item) => (
-            <li key={item.id}>
-              <ServiceItem item={item} />
-            </li>
-          ))}
-        </ul>
-
+        {businesses.length > 0 ? (
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
+            {businesses.map((item) => (
+              <li key={item.business_id}>
+                <ServiceItem item={item} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="rounded-md border border-dashed border-[#d5ddeb] bg-white px-4 py-12 text-center">
+            <p className="text-sm font-medium text-slate-600">
+              No businesses found.
+            </p>
+            <p className="mt-1 text-xs text-slate-400">
+              Try another search or category.
+            </p>
+          </div>
+        )}
       </div>
     </section>
   );
