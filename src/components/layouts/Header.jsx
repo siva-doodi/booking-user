@@ -104,6 +104,7 @@ export default function Header({ city = "Hyderabad" }) {
           </button>
 
           {/* Search */}
+          {/* Search */}
           <form
             onSubmit={onSubmit}
             role="search"
@@ -118,6 +119,7 @@ export default function Header({ city = "Hyderabad" }) {
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
+                onFocus={() => router.push("/search")}
                 placeholder="Search doctors, car wash, salons"
                 className="w-full min-w-0 bg-transparent text-base text-slate-800 placeholder:text-[13px] placeholder:text-slate-500 focus:outline-none sm:placeholder:text-[12px]"
               />
