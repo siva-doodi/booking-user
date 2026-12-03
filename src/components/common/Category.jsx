@@ -213,7 +213,7 @@ export default function Category({ categories = defaultCategories }) {
   return (
     <section
       aria-labelledby="categories-heading"
-      className="w-full bg-white py-5 sm:py-8"
+      className="w-full  py-5 sm:py-8"
     >
       <div className="mx-auto w-full max-w-[1628px] px-6 sm:px-6 lg:px-20">
         <h2

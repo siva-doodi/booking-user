@@ -189,7 +189,7 @@ function StarIcon() {
 
 export default function HomeCards() {
   return (
-    <section aria-labelledby="popular-heading" className="w-full bg-white py-5 sm:py-8">
+    <section aria-labelledby="popular-heading" className="w-full  py-5 sm:py-8">
       <div className="mx-auto w-full max-w-[1628px] px-4 sm:px-6 lg:px-20">
         <div className="mb-3 flex items-center justify-between gap-4 sm:mb-5">
           <h2 id="popular-heading" className="text-lg font-bold tracking-tight text-slate-900 sm:text-2xl">

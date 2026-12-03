@@ -41,7 +41,7 @@ const imageMask = {
 
 export default function OfferCards() {
   return (
-    <section className="w-full bg-white py-4 sm:py-6">
+    <section className="w-full  py-4 sm:py-6">
       <div className="mx-auto w-full max-w-[1628px] px-4 sm:px-6 lg:px-20">
         {/* Mobile: swipe row. md: 2 columns. xl: 3 columns. */}
         <div className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:-mx-6 sm:scroll-px-6 sm:gap-4 sm:px-6 md:mx-0 md:grid md:grid-cols-2 md:overflow-visible md:px-0 md:pb-0 xl:grid-cols-3 xl:gap-5">
