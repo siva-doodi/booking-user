@@ -1,26 +1,92 @@
+
 @import "tailwindcss";
 
+/* ===============================
+   Root Theme Variables
+================================ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --color-background: #fafafa;
+  --color-primary-bg: #164B91;
+  --color-secondary-bg: #FAF9F7;
+  --color-third-bg: #B7CAE3;
+  --color-lightblue-bg: #B7CAE3;
+  --color-skyblue-bg: #EDF3FB;
+  --color-primary-text: #192B41;
+  --color-secondary-text: #687789;
+  --color-text-green: #217758;
+
+  --color-heading: #1f1f1f;
+  --color-paragraph: #666666;
+  --color-border: #E2E7EE;
 }
 
+/* ===============================
+   Tailwind Theme Mapping
+================================ */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--color-background);
+  --color-primary-bg: var(--color-primary-bg);
+  --color-secondary-bg: var(--color-secondary-bg);
+  --color-primary-text: var(--color-primary-text);
+  --color-secondary-text: var(--color-secondary-text);
+  --color-lightblue-bg: var(--color-lightblue-bg);
+  --color-skyblue-bg: var(--color-skyblue-bg);
+  --color-text-green: var(--color-text-green);
+  --color-heading: var(--color-heading);
+  --color-paragraph: var(--color-paragraph);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  *, ::before, ::after {
+    border-color: var(--color-border);
   }
 }
 
+/* ===============================
+   Shimmer Animation
+================================ */
+@keyframes shimmer {
+  0% {
+    background-position: -400px 0;
+  }
+  100% {
+    background-position: 400px 0;
+  }
+}
+
+.shimmer {
+  background: linear-gradient(
+    90deg,
+    #f0f0f0 25%,
+    #e5e5e5 37%,
+    #f0f0f0 63%
+  );
+  background-size: 400px 100%;
+  animation: shimmer 1.5s infinite linear;
+}
+
+/* ===============================
+   Base Styles
+================================ */
 body {
-  background: var(--background);
-  color: var(--foreground);
+  width: 100%;
+  overflow-x: hidden;
+  color: var(--color-paragraph);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+/* ===============================
+   Trending Section Animation
+================================ */
+@keyframes trendIn {
+  from { max-height: 0; opacity: 0; transform: translateY(12px); }
+  to   { max-height: 64px; opacity: 1; transform: translateY(0); }
+}
+
+.trend-in {
+  animation: trendIn 0.6s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trend-in { animation: none; }
 }
