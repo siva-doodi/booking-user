@@ -159,7 +159,7 @@ export default function HomeCards({
 
         {/* Mobile scrolling / Desktop grid */}
         {businesses.length > 0 ? (
-          <div className="rounded-xl bg-[#e9f0fb] p-3 sm:rounded-none sm:bg-white sm:p-0">
+          <div className="rounded-xl  p-3 sm:rounded-none sm:p-0">
             <ul className="-mx-3 grid snap-x snap-mandatory auto-cols-[44%] grid-flow-col grid-rows-2 gap-3 overflow-x-auto px-3 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-[480px]:auto-cols-[34%] sm:mx-0 sm:auto-cols-auto sm:grid-flow-row sm:grid-rows-none sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4 lg:gap-5">
               {businesses.map((item) => (
                 <li
