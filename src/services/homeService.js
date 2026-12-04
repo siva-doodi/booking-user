@@ -1,36 +1,24 @@
-
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || "https://eunoiait.com";
+import axiosInstance from "@/lib/axios";
 
 export async function getHomeSummary() {
   try {
-    const params = new URLSearchParams({
-      latitude: "17.4430000",
-      longitude: "78.4450000",
-      radius_km: "2",
-    });
-
-    const response = await fetch(
-      `${API_BASE_URL}/customer/home-summary/?${params.toString()}`,
+    const response = await axiosInstance.get(
+      "/customer/home-summary/",
       {
-        method: "GET",
-        headers: {
-          Accept: "application/json",
+        params: {
+          latitude: "17.4430000",
+          longitude: "78.4450000",
+          radius_km: "2",
         },
-        cache: "no-store",
       }
     );
 
-    if (!response.ok) {
+    const result = response.data;
+
+    if (!result?.success) {
       throw new Error(
-        `Home API failed with status: ${response.status}`
+        result?.message || "Failed to fetch home data"
       );
-    }
-
-    const result = await response.json();
-
-    if (!result.success) {
-      throw new Error(result.message || "Failed to fetch home data");
     }
 
     return {
@@ -38,7 +26,10 @@ export async function getHomeSummary() {
       trendingBusinesses: result.data?.trending_businesses || [],
     };
   } catch (error) {
-    console.error("Home summary API error:", error);
+    console.error(
+      "Home summary API error:",
+      error.response?.data || error.message
+    );
 
     return {
       nearbyBusinesses: [],

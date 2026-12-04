@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import useBusinessDetails from "@/hook/useBusinessDetails";
 
 /* ---------------------------------- Data ---------------------------------- */
 
@@ -53,7 +52,6 @@ function isSlotTaken(iso, time, providerId) {
   for (let i = 0; i < key.length; i++) sum += key.charCodeAt(i);
   return sum % 5 === 0;
 }
-
 function isPastSlot(date, time) {
   const now = new Date();
   if (toISO(date) !== toISO(now)) return false;
@@ -242,13 +240,26 @@ function SummaryRow({ label, value, muted }) {
 
 /* ---------------------------------- Page ---------------------------------- */
 
-export default function BookingPage({ business, initialBranchId = "" }) {
+export default function BookingPage({ business }) {
   const topRef = useRef(null);
 
-  const {
-    services,
-    galleryImages,
-  } = useBusinessDetails(business, initialBranchId);
+  // Map the updated business-details API response to the fields used by this UI.
+  const services = (business?.services || []).map((item) => ({
+    service_id: item.service_id,
+    name: item.service_name,
+    description: item.description,
+    image_url: item.service_image_url,
+    price: Number(item.price || 0),
+    duration_minutes: item.duration_minutes,
+    buffer_minutes: item.buffer_minutes,
+  }));
+
+  const branch = business?.branch || {};
+
+  const galleryImages = [...(branch.images || [])]
+    .sort((a, b) => (a.display_order ?? 0) - (b.display_order ?? 0))
+    .map((item) => item.image_url)
+    .filter(Boolean);
 
   const [step, setStep] = useState(0);
   const [serviceId, setServiceId] = useState(null);

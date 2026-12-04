@@ -1,4 +1,3 @@
-
 import Link from "next/link";
 
 function StarIcon() {
@@ -31,7 +30,32 @@ function LocationIcon() {
 }
 
 function ServiceItem({ item }) {
-  const href = `/appointment-booking/${item.business_id}`;
+  // Use ONLY branch_id for booking URL
+  const href = item.branch_id
+    ? `/appointment-booking/${item.branch_id}`
+    : "#";
+
+  // API has different field names for nearby and trending
+  const name =
+    item.business_name ||
+    item.branch_name ||
+    "Business";
+
+  const image =
+    item.branch_image_url ||
+    item.business_image_url ||
+    item.image_url ||
+    item.image_urls?.[0];
+
+  const address =
+    item.branch_address ||
+    item.address ||
+    "";
+
+  const branchName =
+    item.branch_name ||
+    item.city ||
+    "Location available";
 
   const distance =
     typeof item.distance_km === "number"
@@ -39,14 +63,14 @@ function ServiceItem({ item }) {
       : null;
 
   const rating =
-    typeof item.rating === "number" ? item.rating : null;
-
-  const image = item.image_url || item.image_urls?.[0];
+    typeof item.rating === "number"
+      ? item.rating
+      : null;
 
   return (
     <article className="flex h-full flex-col rounded-md border border-white bg-white p-1.5 shadow-[0_2px_10px_-2px_rgba(19,74,142,0.18)] transition duration-300 sm:p-2 sm:hover:-translate-y-1 sm:hover:shadow-[0_14px_28px_-14px_rgba(19,74,142,0.4)] motion-reduce:transition-none motion-reduce:sm:hover:translate-y-0">
 
-      {/* Image - No button or overlay */}
+      {/* Image */}
       <div className="group relative aspect-square overflow-hidden rounded-sm bg-gradient-to-br from-[#e6edf9] to-[#cfdcf3] sm:aspect-[4/3]">
         {image ? (
           <Link
@@ -57,14 +81,14 @@ function ServiceItem({ item }) {
           >
             <img
               src={image}
-              alt={item.name || "Business"}
+              alt={name}
               loading="lazy"
               className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
             />
           </Link>
         ) : (
           <div className="flex h-full w-full items-center justify-center text-sm font-medium text-[#134a8e]">
-            {item.name}
+            {name}
           </div>
         )}
       </div>
@@ -77,13 +101,13 @@ function ServiceItem({ item }) {
             href={href}
             className="hover:text-[#134a8e] focus-visible:outline-none focus-visible:underline"
           >
-            {item.name}
+            {name}
           </Link>
         </h3>
 
         <p className="mt-1 line-clamp-1 text-[12px] text-slate-500">
           {item.category_name || "Service"}
-          {item.address ? `, ${item.address}` : ""}
+          {address ? `, ${address}` : ""}
         </p>
 
         {/* Rating and distance */}
@@ -110,16 +134,15 @@ function ServiceItem({ item }) {
         <p className="mt-1.5 flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
           <LocationIcon />
           <span className="truncate">
-            {item.nearby_branch?.branch_name ||
-              item.city ||
-              "Location available"}
+            {branchName}
           </span>
         </p>
 
-        {/* Bottom Book Link */}
+        {/* Book Link */}
         <div className="mt-auto flex justify-end pt-2.5">
           <Link
-            href={`${href}`}
+            href={href}
+            aria-disabled={!item.branch_id}
             className="rounded-md border border-[#134a8e] bg-[#134a8e] px-4 py-1.5 text-[11px] font-bold text-white transition hover:bg-white hover:text-[#134a8e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134a8e]/50 active:scale-95"
           >
             Book Now
@@ -157,13 +180,13 @@ export default function HomeCards({
           </Link>
         </div>
 
-        {/* Mobile scrolling / Desktop grid */}
+        {/* Businesses */}
         {businesses.length > 0 ? (
-          <div className="rounded-xl  p-3 sm:rounded-none sm:p-0">
+          <div className="rounded-xl p-3 sm:rounded-none sm:p-0">
             <ul className="-mx-3 grid snap-x snap-mandatory auto-cols-[44%] grid-flow-col grid-rows-2 gap-3 overflow-x-auto px-3 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-[480px]:auto-cols-[34%] sm:mx-0 sm:auto-cols-auto sm:grid-flow-row sm:grid-rows-none sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4 lg:gap-5">
               {businesses.map((item) => (
                 <li
-                  key={item.business_id}
+                  key={item.branch_id}
                   className="snap-start"
                 >
                   <ServiceItem item={item} />

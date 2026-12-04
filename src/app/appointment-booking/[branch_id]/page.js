@@ -3,13 +3,13 @@ import { getBusinessDetails } from "@/services/businessDetails";
 import { BusinessDetails } from "@/components";
 
 export default async function AppointmentBookingPage({ params }) {
-  const { businessId } = await params;
+  const { branch_id } = await params;
 
-  if (!businessId) {
+  if (!branch_id) {
     notFound();
   }
 
-  const business = await getBusinessDetails(businessId);
+  const business = await getBusinessDetails(branch_id);
 
   if (!business) {
     notFound();
