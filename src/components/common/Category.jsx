@@ -231,7 +231,7 @@ export default function Category({ categories = defaultCategories }) {
           onPointerCancel={endDrag}
           onPointerLeave={endDrag}
           onClickCapture={onClickCapture}
-          className="-mx-6 flex select-none snap-x gap-4 overflow-x-auto px-6 pb-3 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:cursor-grab sm:gap-3 md:gap-4 lg:-mx-2 lg:px-2"
+          className="-mx-6 flex select-none snap-x scroll-pl-5 gap-4 overflow-x-auto px-6 pb-3 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:cursor-grab sm:gap-3 md:gap-4 lg:-mx-2 lg:scroll-pl-2 lg:px-2"
         >
           {categories.map((c, i) => {
             const tone = tones[i % tones.length];
