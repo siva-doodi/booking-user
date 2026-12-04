@@ -31,13 +31,7 @@ function LocationIcon() {
 }
 
 function ServiceItem({ item }) {
-  const businessId = item.business_id;
-  const branchId = item.nearby_branch?.branch_id;
-  const slug = item.slug;
-
-  const href = `/appointment-booking/${slug}?business_id=${encodeURIComponent(
-    businessId
-  )}&branch_id=${encodeURIComponent(branchId || "")}`;
+  const href = `/appointment-booking/${item.business_id}`;
 
   const distance =
     typeof item.distance_km === "number"
@@ -52,7 +46,7 @@ function ServiceItem({ item }) {
   return (
     <article className="flex h-full flex-col rounded-md border border-white bg-white p-1.5 shadow-[0_2px_10px_-2px_rgba(19,74,142,0.18)] transition duration-300 sm:p-2 sm:hover:-translate-y-1 sm:hover:shadow-[0_14px_28px_-14px_rgba(19,74,142,0.4)] motion-reduce:transition-none motion-reduce:sm:hover:translate-y-0">
 
-      {/* Image */}
+      {/* Image - No button or overlay */}
       <div className="group relative aspect-square overflow-hidden rounded-sm bg-gradient-to-br from-[#e6edf9] to-[#cfdcf3] sm:aspect-[4/3]">
         {image ? (
           <Link
@@ -69,17 +63,15 @@ function ServiceItem({ item }) {
             />
           </Link>
         ) : (
-          <Link
-            href={href}
-            className="flex h-full w-full items-center justify-center text-sm font-medium text-[#134a8e]"
-          >
+          <div className="flex h-full w-full items-center justify-center text-sm font-medium text-[#134a8e]">
             {item.name}
-          </Link>
+          </div>
         )}
       </div>
 
       {/* Business Details */}
       <div className="flex flex-1 flex-col px-1 pb-0.5 pt-2.5">
+
         <h3 className="line-clamp-2 min-h-[2.5em] text-[13px] font-semibold leading-tight text-slate-900 sm:text-[15px]">
           <Link
             href={href}
@@ -124,10 +116,10 @@ function ServiceItem({ item }) {
           </span>
         </p>
 
-        {/* Book Link */}
+        {/* Bottom Book Link */}
         <div className="mt-auto flex justify-end pt-2.5">
           <Link
-            href={href}
+            href={`${href}`}
             className="rounded-md border border-[#134a8e] bg-[#134a8e] px-4 py-1.5 text-[11px] font-bold text-white transition hover:bg-white hover:text-[#134a8e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134a8e]/50 active:scale-95"
           >
             Book Now

@@ -128,7 +128,7 @@ export default function ServiceCard({
   businesses = [],
 }) {
   return (
-    <section className="w-full bg-white py-5 sm:py-8">
+    <section className="w-full  py-5 sm:py-8">
       <div className="mx-auto w-full max-w-[1628px] px-4 sm:px-6 lg:px-20">
 
         {(title || button) && (

@@ -6,3 +6,4 @@ export { default as HomeCards } from './common/HomeCards';
 export { default as ServiceCard } from './common/ServiceCard';
 export { default as LoginModal } from './common/LoginModal';
 export { default as SearchContent} from './sections/SearchContent';
+export { default as BusinessDetails} from './sections/BusinessDetails';
