@@ -62,6 +62,7 @@ function BookingsIcon({ className = "" }) {
 export default function Header({ city = "Hyderabad" }) {
   const [query, setQuery] = useState("");
   const [isLoginOpen, setIsLoginOpen] = useState(false);
+  const [redirectAfterLogin, setRedirectAfterLogin] = useState(false);
 
   const router = useRouter();
 
@@ -75,10 +76,26 @@ export default function Header({ city = "Hyderabad" }) {
     router.push(`/search?q=${encodeURIComponent(searchValue)}`);
   };
 
+  // Check login before opening bookings
+  const handleBookingsClick = () => {
+    const token = localStorage.getItem("access_token");
+
+    if (token) {
+      router.push("/bookings");
+    } else {
+      setRedirectAfterLogin(true);
+      setIsLoginOpen(true);
+    }
+  };
+
+  // Login success
   const handleLoginSuccess = (result) => {
     console.log("Login successful:", result);
 
-    // Add your login success logic here.
+    if (redirectAfterLogin) {
+      setRedirectAfterLogin(false);
+      router.push("/bookings");
+    }
   };
 
   return (
@@ -104,7 +121,6 @@ export default function Header({ city = "Hyderabad" }) {
           </button>
 
           {/* Search */}
-          {/* Search */}
           <form
             onSubmit={onSubmit}
             role="search"
@@ -127,18 +143,22 @@ export default function Header({ city = "Hyderabad" }) {
           </form>
 
           {/* My bookings */}
-          <Link
-            href="/bookings"
+          <button
+            type="button"
+            onClick={handleBookingsClick}
             aria-label="My bookings"
             className="order-5 flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-[#e8eef9] text-[#134a8e] transition hover:bg-[#dbe5f6]"
           >
             <BookingsIcon className="h-5 w-5" />
-          </Link>
+          </button>
 
           {/* Login / Sign up */}
           <button
             type="button"
-            onClick={() => setIsLoginOpen(true)}
+            onClick={() => {
+              setRedirectAfterLogin(false);
+              setIsLoginOpen(true);
+            }}
             className="order-6 flex h-10 shrink-0 items-center whitespace-nowrap rounded-sm bg-[#134a8e] px-4 text-sm font-semibold text-white transition hover:bg-[#0f3b72] sm:px-5"
           >
             <span className="sm:hidden">Login</span>
@@ -150,7 +170,10 @@ export default function Header({ city = "Hyderabad" }) {
       {/* Login Popup */}
       <LoginModal
         open={isLoginOpen}
-        onClose={() => setIsLoginOpen(false)}
+        onClose={() => {
+          setIsLoginOpen(false);
+          setRedirectAfterLogin(false);
+        }}
         onSuccess={handleLoginSuccess}
       />
     </>

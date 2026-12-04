@@ -10,14 +10,20 @@ const business = {
   area: "Banjara Hills, Hyderabad",
   rating: 4.6,
   reviews: 913,
+  cover: "https://images.unsplash.com/photo-1560066984-138dadb4c035?w=1400&q=80",
+  gallery: [
+    "https://images.unsplash.com/photo-1560066984-138dadb4c035?w=800&q=80",
+    "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=800&q=80",
+    "https://images.unsplash.com/photo-1562322140-8baeececf3df?w=800&q=80",
+  ],
 };
 
 const services = [
-  { id: "haircut", name: "Haircut", desc: "Wash, cut and styling", duration: 30, price: 299 },
-  { id: "beard", name: "Beard trim", desc: "Shape, trim and finish", duration: 20, price: 149 },
-  { id: "spa", name: "Hair spa", desc: "Deep conditioning and massage", duration: 60, price: 799 },
-  { id: "facial", name: "Facial", desc: "Cleanse, scrub and glow mask", duration: 60, price: 999 },
-  { id: "colour", name: "Hair colour", desc: "Global colour with ammonia-free dye", duration: 90, price: 1499 },
+  { id: "haircut", name: "Haircut", desc: "Wash, cut and styling", duration: 30, price: 299, image: "https://images.unsplash.com/photo-1562322140-8baeececf3df?w=600&q=80" },
+  { id: "beard", name: "Beard trim", desc: "Shape, trim and finish", duration: 20, price: 149, image: "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=600&q=80" },
+  { id: "spa", name: "Hair spa", desc: "Deep conditioning and massage", duration: 60, price: 799, image: "https://images.unsplash.com/photo-1519823551278-64ac92734fb1?w=600&q=80" },
+  { id: "facial", name: "Facial", desc: "Cleanse, scrub and glow mask", duration: 60, price: 999, image: "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=600&q=80" },
+  { id: "colour", name: "Hair colour", desc: "Global colour with ammonia-free dye", duration: 90, price: 1499, image: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=600&q=80" },
 ];
 
 const providers = [
@@ -132,6 +138,80 @@ function StarIcon() {
 
 /* ------------------------------ Small components --------------------------- */
 
+function Photo({ src, alt = "", className = "", imgClassName = "" }) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <div className={`relative overflow-hidden bg-gradient-to-br from-[#e6edf9] to-[#cfdcf3] ${className}`}>
+      {src && !failed && (
+        <img
+          src={src}
+          alt={alt}
+          loading="lazy"
+          onError={() => setFailed(true)}
+          className={`absolute inset-0 h-full w-full object-cover ${imgClassName}`}
+        />
+      )}
+    </div>
+  );
+}
+
+function Gallery({ images, name }) {
+  const ref = useRef(null);
+  const [index, setIndex] = useState(0);
+
+  const onScroll = () => {
+    const el = ref.current;
+    if (el) setIndex(Math.round(el.scrollLeft / el.clientWidth));
+  };
+
+  const show = (i) => ref.current?.scrollTo({ left: i * ref.current.clientWidth, behavior: "smooth" });
+
+  return (
+    <div className="mt-3">
+      <div
+        ref={ref}
+        onScroll={onScroll}
+        className="flex snap-x snap-mandatory overflow-x-auto rounded-md [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {images.map((src, i) => (
+          <Photo
+            key={src}
+            src={src}
+            alt={`${name} photo ${i + 1}`}
+            className="aspect-[16/9] w-full shrink-0 snap-center"
+          />
+        ))}
+      </div>
+      <div className="mt-2 flex justify-center gap-1.5">
+        {images.map((src, i) => (
+          <button
+            key={src}
+            type="button"
+            aria-label={`Show photo ${i + 1}`}
+            aria-current={i === index}
+            onClick={() => show(i)}
+            className={`h-1.5 rounded-full transition-all ${
+              i === index ? "w-5 bg-[#134a8e]" : "w-1.5 bg-slate-300 hover:bg-slate-400"
+            }`}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function RadioDot({ selected }) {
+  return (
+    <span
+      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 text-white transition ${
+        selected ? "border-[#134a8e] bg-[#134a8e]" : "border-slate-300 bg-white"
+      }`}
+    >
+      {selected && <CheckIcon className="h-3 w-3" />}
+    </span>
+  );
+}
+
 function OptionCard({ selected, onClick, children }) {
   return (
     <button
@@ -146,13 +226,7 @@ function OptionCard({ selected, onClick, children }) {
       }`}
     >
       {children}
-      <span
-        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 text-white transition ${
-          selected ? "border-[#134a8e] bg-[#134a8e]" : "border-slate-300"
-        }`}
-      >
-        {selected && <CheckIcon className="h-3 w-3" />}
-      </span>
+      <RadioDot selected={selected} />
     </button>
   );
 }
@@ -283,7 +357,15 @@ export default function BookingPage() {
             Booking ID <span className="font-bold tracking-wider text-[#134a8e]">{bookingId}</span>
           </p>
 
-          <div className="mt-6 divide-y divide-slate-100 rounded-md border border-[#DAE2EC] px-4 text-left">
+          <div className="mt-6 flex items-center gap-3 rounded-md bg-[#f3f7fd] p-3 text-left">
+            <Photo src={service.image} alt={service.name} className="h-14 w-14 shrink-0 rounded-md" />
+            <div className="min-w-0">
+              <p className="truncate font-bold text-slate-900">{service.name}</p>
+              <p className="truncate text-[13px] text-slate-500">{business.name}</p>
+            </div>
+          </div>
+
+          <div className="mt-3 divide-y divide-slate-100 rounded-md border border-[#DAE2EC] px-4 text-left">
             <SummaryRow label="Business" value={business.name} />
             <SummaryRow label="Service" value={service.name} />
             <SummaryRow label="Provider" value={provider.name} />
@@ -523,6 +605,7 @@ export default function BookingPage() {
       {
         title: "Service",
         edit: 0,
+        image: service.image,
         lines: [`${service.name} (${service.duration} min)`, money(service.price)],
       },
       { title: "Provider", edit: 1, lines: [provider.name, provider.role] },
@@ -538,16 +621,19 @@ export default function BookingPage() {
       <div className="space-y-3">
         {blocks.map((b) => (
           <div key={b.title} className="flex items-start justify-between gap-4 rounded-md border border-[#DAE2EC] p-4">
-            <div className="min-w-0">
-              <p className="text-xs font-semibold text-slate-500">{b.title}</p>
-              {b.lines.map((l, i) => (
-                <p
-                  key={i}
-                  className={`break-words ${i === 0 ? "mt-1 font-bold text-slate-900" : "text-sm text-slate-600"}`}
-                >
-                  {l}
-                </p>
-              ))}
+            <div className="flex min-w-0 gap-3">
+              {b.image && <Photo src={b.image} className="h-16 w-16 shrink-0 rounded-md" />}
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-slate-500">{b.title}</p>
+                {b.lines.map((l, i) => (
+                  <p
+                    key={i}
+                    className={`break-words ${i === 0 ? "mt-1 font-bold text-slate-900" : "text-sm text-slate-600"}`}
+                  >
+                    {l}
+                  </p>
+                ))}
+              </div>
             </div>
             <button
               type="button"
@@ -602,15 +688,24 @@ export default function BookingPage() {
         </Link>
         <div className="mt-2 flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Book your appointment</h1>
-          <p className="flex items-center gap-1.5 text-sm text-slate-600">
-            <span className="font-semibold text-slate-900">{business.name}</span>
-            <span className="hidden text-slate-400 sm:inline">|</span>
-            <span className="hidden sm:inline">{business.area}</span>
-            <span className="flex items-center gap-1 font-semibold text-slate-800">
-              <StarIcon /> {business.rating}
-            </span>
-          </p>
+
         </div>
+
+        {/* Business cover */}
+        {/* <div className="relative mt-4 h-32 overflow-hidden rounded-md sm:h-44">
+          <Photo src={business.cover} alt={business.name} className="absolute inset-0" />
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-900/75 via-slate-900/20 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-x-4 gap-y-1 p-4 text-white sm:p-5">
+            <div className="min-w-0">
+              <p className="truncate text-lg font-bold sm:text-2xl">{business.name}</p>
+              <p className="truncate text-[13px] text-white/85">{business.area}</p>
+            </div>
+            <p className="flex items-center gap-1.5 text-sm font-semibold">
+              <StarIcon /> {business.rating}
+              <span className="font-normal text-white/80">({business.reviews.toLocaleString("en-IN")} reviews)</span>
+            </p>
+          </div>
+        </div> */}
 
         <div className="mt-5 grid gap-5 lg:grid-cols-[1fr_360px] lg:items-start lg:gap-6">
           {/* Left column */}
@@ -688,6 +783,7 @@ export default function BookingPage() {
           <aside className="hidden rounded-md border border-[#DAE2EC] bg-white p-5 lg:sticky lg:top-6 lg:block">
             <h2 className="text-base font-bold text-slate-900">Booking summary</h2>
             <p className="text-[13px] text-slate-500">{business.name}</p>
+            <Gallery images={business.gallery} name={business.name} />
 
             <div className="mt-3 divide-y divide-slate-100 border-t border-slate-100">
               <SummaryRow label="Service" value={service ? service.name : "Not selected"} muted={!service} />
