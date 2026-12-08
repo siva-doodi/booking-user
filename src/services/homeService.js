@@ -1,3 +1,4 @@
+
 import axiosInstance from "@/lib/axios";
 
 export async function getHomeSummary() {
@@ -6,9 +7,8 @@ export async function getHomeSummary() {
       "/customer/home-summary/",
       {
         params: {
-          latitude: "17.4430000",
-          longitude: "78.4450000",
-          radius_km: "2",
+          latitude: 17.443,
+          longitude: 78.445,
         },
       }
     );
@@ -22,8 +22,9 @@ export async function getHomeSummary() {
     }
 
     return {
+      categories: result.data?.categories || [],
       nearbyBusinesses: result.data?.nearby_businesses || [],
-      trendingBusinesses: result.data?.trending_businesses || [],
+      popularBusinesses: result.data?.popular_businesses || [],
     };
   } catch (error) {
     console.error(
@@ -32,8 +33,9 @@ export async function getHomeSummary() {
     );
 
     return {
+      categories: [],
       nearbyBusinesses: [],
-      trendingBusinesses: [],
+      popularBusinesses: [],
     };
   }
 }

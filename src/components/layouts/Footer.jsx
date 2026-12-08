@@ -104,7 +104,7 @@ export default function Footer() {
           {/* Brand */}
           <div className="col-span-2 sm:col-span-3 lg:col-span-1">
             <Link href="/" className="inline-block text-[28px] font-extrabold leading-none tracking-tight">
-              Book<span className="text-[#9fbcea]">I</span>t
+             Slotly
             </Link>
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-white/70">
               Book trusted doctors, salons, car wash and more near you, in a few taps.

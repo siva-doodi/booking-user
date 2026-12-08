@@ -29,26 +29,31 @@ function LocationIcon() {
   );
 }
 
+
 function ServiceItem({ item }) {
-  const href = `/service/${item.business_id}`;
+  const {
+    branch_id,
+    business_name,
+    branch_name,
+    branch_image,
+    business_image,
+    category_name,
+    address,
+    rating,
+    distance_km,
+  } = item;
 
-  const image = item.image_url || item.image_urls?.[0];
+  const href = branch_id ? `/appointment-booking/${branch_id}` : "#";
 
-  const rating =
-    typeof item.rating === "number" ? item.rating : null;
+  const image = branch_image || business_image;
 
-  const location = [
-    item.address,
-    item.city,
-  ]
-    .filter(Boolean)
-    .join(", ");
+  const distance =
+    typeof distance_km === "number" ? `${distance_km.toFixed(2)} km` : null;
 
-  const branchName = item.branches?.[0]?.branch_name;
+  const hasRating = typeof rating === "number";
 
   return (
-    <article className="flex h-full flex-col rounded-md border border-white p-1.5 shadow-[0_2px_10px_-2px_rgba(19,74,142,0.18)] transition duration-300 sm:p-2 sm:hover:-translate-y-1 sm:hover:shadow-[0_14px_28px_-14px_rgba(19,74,142,0.4)]">
-
+    <article className="flex h-full flex-col rounded-md border border-white bg-white p-1.5 shadow-[0_2px_10px_-2px_rgba(19,74,142,0.18)] transition duration-300 sm:p-2 sm:hover:-translate-y-1 sm:hover:shadow-[0_14px_28px_-14px_rgba(19,74,142,0.4)] motion-reduce:transition-none motion-reduce:sm:hover:translate-y-0">
       {/* Image */}
       <div className="group relative aspect-square overflow-hidden rounded-sm bg-gradient-to-br from-[#e6edf9] to-[#cfdcf3] sm:aspect-[4/3]">
         {image ? (
@@ -60,58 +65,62 @@ function ServiceItem({ item }) {
           >
             <img
               src={image}
-              alt={item.name || "Business"}
+              alt={business_name}
               loading="lazy"
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
             />
           </Link>
         ) : (
-          <div className="flex h-full w-full items-center justify-center px-3 text-center text-sm font-medium text-[#134a8e]">
-            {item.name}
+          <div className="flex h-full  w-full items-center justify-center text-sm font-medium text-[#134a8e]">
+            {business_name}
           </div>
         )}
       </div>
 
-      {/* Details */}
+      {/* Business Details */}
       <div className="flex flex-1 flex-col px-1 pb-0.5 pt-2.5">
-
-        <h3 className="line-clamp-2 min-h-[2.5em] text-[13px] font-semibold leading-tight text-slate-900 sm:text-[15px]">
-          <Link href={href} className="hover:text-[#134a8e]">
-            {item.name}
+        <h3 className="line-clamp-2  text-[13px] font-semibold leading-tight text-slate-900 sm:text-[15px]">
+          <Link
+            href={href}
+            className="truncate hover:text-[#134a8e] focus-visible:outline-none focus-visible:underline"
+          >
+            {business_name}
           </Link>
         </h3>
 
         <p className="mt-1 line-clamp-1 text-[12px] text-slate-500">
-          {item.category_name || item.category?.name || "Service"}
+          {category_name}
+
         </p>
 
-        {/* Rating */}
+        {/* Rating and distance */}
         <div className="mt-1.5 flex items-center justify-between gap-2 text-[12px]">
-          {rating !== null ? (
+          {hasRating ? (
             <span className="flex items-center gap-1 font-bold text-slate-800">
               <StarIcon />
               {rating.toFixed(1)}
             </span>
           ) : (
-            <span className="text-[11px] text-slate-400">
-              No ratings yet
-            </span>
+            <span className="text-[11px] text-slate-400">No ratings yet</span>
+          )}
+
+          {distance && (
+            <span className="shrink-0 text-slate-500">{distance}</span>
           )}
         </div>
 
-        {/* Location */}
+        {/* Branch details */}
         <p className="mt-1.5 flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
           <LocationIcon />
-          <span className="truncate">
-            {branchName || location || "Location available"}
-          </span>
+          <span className="truncate">{address}</span>
         </p>
 
-        {/* Book */}
+        {/* Book Link */}
         <div className="mt-auto flex justify-end pt-2.5">
           <Link
-            href={`${href}/book`}
-            className="rounded-md border border-[#134a8e] bg-[#134a8e] px-4 py-1.5 text-[11px] font-bold text-white transition hover:bg-white hover:text-[#134a8e] sm:text-[12px]"
+            href={href}
+            aria-disabled={!branch_id}
+            className="rounded-md border border-[#134a8e] bg-[#134a8e] px-4 py-1.5 text-[11px] font-bold text-white transition hover:bg-white hover:text-[#134a8e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134a8e]/50 active:scale-95"
           >
             Book Now
           </Link>
@@ -120,6 +129,7 @@ function ServiceItem({ item }) {
     </article>
   );
 }
+
 
 export default function ServiceCard({
   title,
@@ -153,7 +163,7 @@ export default function ServiceCard({
         {businesses.length > 0 ? (
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
             {businesses.map((item) => (
-              <li key={item.business_id}>
+              <li key={item.branch_id}>
                 <ServiceItem item={item} />
               </li>
             ))}

@@ -1,7 +1,5 @@
 import axiosInstance from "@/lib/axios";
-
 const AUTH_BASE_URL = "/api/v1/auth/login";
-
 async function authRequest(endpoint, payload) {
   try {
     const response = await axiosInstance.post(
