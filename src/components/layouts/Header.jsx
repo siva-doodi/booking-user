@@ -128,6 +128,12 @@ export default function Header({ city = "Hyderabad" }) {
     }
   };
 
+  const handleSearchClick = () => {
+    if (pathname !== "/search") {
+      router.push("/search");
+    }
+  };
+
   // Submit search immediately when Enter is pressed
   const onSubmit = (e) => {
     e.preventDefault();
@@ -169,7 +175,7 @@ export default function Header({ city = "Hyderabad" }) {
   return (
     <>
       <header className="w-full border-b border-[#DAE2EC] bg-white">
-       <div className="mx-auto flex w-full max-w-[1628px] flex-wrap items-center gap-x-3 gap-y-2.5 px-4 py-3 sm:h-16 sm:flex-nowrap sm:gap-5 sm:px-6 sm:py-0 lg:px-20">
+        <div className="mx-auto flex w-full max-w-[1628px] flex-wrap items-center gap-x-3 gap-y-2.5 px-4 py-3 sm:h-16 sm:flex-nowrap sm:gap-5 sm:px-6 sm:py-0 lg:px-20">
           {/* Logo */}
           <Link
             href="/"
@@ -192,6 +198,7 @@ export default function Header({ city = "Hyderabad" }) {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onFocus={handleSearchFocus}
+                onClick={handleSearchClick}
                 placeholder="Search doctors, car wash, salons"
                 className="h-full w-full min-w-0 bg-transparent text-base text-slate-800 placeholder:text-[14px] placeholder:text-slate-400 focus:outline-none"
               />
