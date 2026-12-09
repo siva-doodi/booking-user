@@ -12,21 +12,21 @@ const business = {
   reviews: 913,
   // Add as many photos as you like. First one is the big hero image on desktop.
   gallery: [
-    "https://images.unsplash.com/photo-1560066984-138dadb4c035?w=1400&q=80",
-    "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=1400&q=80",
-    "https://images.unsplash.com/photo-1562322140-8baeececf3df?w=1400&q=80",
-    "https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?w=1400&q=80",
-    "https://images.unsplash.com/photo-1600948836101-f9ffda59d250?w=1400&q=80",
-    "https://images.unsplash.com/photo-1519823551278-64ac92734fb1?w=1400&q=80",
+    "https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=1800&q=90",
+    "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=1800&q=90",
+    "https://images.unsplash.com/photo-1562322140-8baeececf3df?auto=format&fit=crop&w=1800&q=90",
+    "https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?auto=format&fit=crop&w=1800&q=90",
+    "https://images.unsplash.com/photo-1600948836101-f9ffda59d250?auto=format&fit=crop&w=1800&q=90",
+    "https://images.unsplash.com/photo-1519823551278-64ac92734fb1?auto=format&fit=crop&w=1800&q=90",
   ],
 };
 
 const services = [
-  { id: "haircut", name: "Haircut", desc: "Wash, cut and styling", duration: 30, price: 299, image: "https://images.unsplash.com/photo-1562322140-8baeececf3df?w=600&q=80" },
-  { id: "beard", name: "Beard trim", desc: "Shape, trim and finish", duration: 20, price: 149, image: "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=600&q=80" },
-  { id: "spa", name: "Hair spa", desc: "Deep conditioning and massage", duration: 60, price: 799, image: "https://images.unsplash.com/photo-1519823551278-64ac92734fb1?w=600&q=80" },
-  { id: "facial", name: "Facial", desc: "Cleanse, scrub and glow mask", duration: 60, price: 999, image: "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=600&q=80" },
-  { id: "colour", name: "Hair colour", desc: "Global colour with ammonia-free dye", duration: 90, price: 1499, image: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=600&q=80" },
+  { id: "haircut", name: "Haircut", desc: "Wash, cut and styling", duration: 30, price: 299, image: "https://images.unsplash.com/photo-1562322140-8baeececf3df?auto=format&fit=crop&w=900&q=88" },
+  { id: "beard", name: "Beard trim", desc: "Shape, trim and finish", duration: 20, price: 149, image: "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=900&q=88" },
+  { id: "spa", name: "Hair spa", desc: "Deep conditioning and massage", duration: 60, price: 799, image: "https://images.unsplash.com/photo-1519823551278-64ac92734fb1?auto=format&fit=crop&w=900&q=88" },
+  { id: "facial", name: "Facial", desc: "Cleanse, scrub and glow mask", duration: 60, price: 999, image: "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=900&q=88" },
+  { id: "colour", name: "Hair colour", desc: "Global colour with ammonia-free dye", duration: 90, price: 1499, image: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=900&q=88" },
 ];
 
 const providers = [
@@ -179,25 +179,49 @@ function Photo({ src, alt = "", className = "", imgClassName = "" }) {
   );
 }
 
-/* ---- Photo hero: swipe carousel on mobile, mosaic grid on desktop ---- */
+/* ---- Mobile / tablet: banner slider (same height, auto-slides) ---- */
 
-function PhotoHero({ images, name, onOpen }) {
+const AUTOPLAY_MS = 3000;
+
+function BannerSlider({ images, name, onOpen, viewerOpen }) {
   const ref = useRef(null);
   const [index, setIndex] = useState(0);
+  const [touching, setTouching] = useState(false);
+  const [reduceMotion, setReduceMotion] = useState(false);
 
-  const onScroll = () => {
+  useEffect(() => {
+    setReduceMotion(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }, []);
+
+  const paused = viewerOpen || touching || reduceMotion || images.length < 2;
+
+  const scrollToSlide = (i) => {
     const el = ref.current;
-    if (el) setIndex(Math.round(el.scrollLeft / el.clientWidth));
+    if (el?.clientWidth) el.scrollTo({ left: i * el.clientWidth, behavior: "smooth" });
   };
 
+  useEffect(() => {
+    if (paused) return;
+    const t = setTimeout(() => {
+      if (!document.hidden) scrollToSlide((index + 1) % images.length);
+    }, AUTOPLAY_MS);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index, paused, images.length]);
+
   return (
-    <div>
-      {/* Mobile: full-width swipe carousel */}
-      <div className="relative md:hidden">
+    <div className="mt-3 xl:hidden">
+      <div className="relative overflow-hidden rounded-xl">
         <div
           ref={ref}
-          onScroll={onScroll}
-          className="flex snap-x snap-mandatory overflow-x-auto rounded-xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          onScroll={(e) => {
+            const el = e.currentTarget;
+            if (el.clientWidth) setIndex(Math.round(el.scrollLeft / el.clientWidth));
+          }}
+          onTouchStart={() => setTouching(true)}
+          onTouchEnd={() => setTouching(false)}
+          onTouchCancel={() => setTouching(false)}
+          className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {images.map((src, i) => (
             <button
@@ -205,58 +229,191 @@ function PhotoHero({ images, name, onOpen }) {
               type="button"
               onClick={() => onOpen(i)}
               aria-label={`Open photo ${i + 1} of ${images.length}`}
-              className="aspect-[4/3] w-full shrink-0 snap-center cursor-pointer"
+              className="aspect-[2/1] w-full shrink-0 snap-center sm:aspect-[5/2]"
             >
               <Photo src={src} alt={`${name} photo ${i + 1}`} className="h-full w-full" />
             </button>
           ))}
         </div>
 
-        <span className="pointer-events-none absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur">
-          <GridIcon className="h-3.5 w-3.5" /> {index + 1}/{images.length}
-        </span>
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/35 to-transparent" />
 
-        <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-1.5">
-          {images.map((src, i) => (
-            <span
-              key={src}
-              className={`h-1.5 rounded-full transition-all ${i === index ? "w-5 bg-white" : "w-1.5 bg-white/60"}`}
-            />
-          ))}
+        {images.length > 1 && (
+          <div className="absolute inset-x-0 bottom-2 flex justify-center gap-1.5">
+            {images.map((src, i) => (
+              <button
+                key={src}
+                type="button"
+                aria-label={`Show photo ${i + 1}`}
+                onClick={() => scrollToSlide(i)}
+                className={`h-1.5 rounded-full transition-all ${
+                  i === index ? "w-5 bg-white" : "w-1.5 bg-white/60"
+                }`}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ---- Laptop / desktop: left column with photos + selected service ---- */
+
+function GallerySide({ images, name, service, onOpen }) {
+  const [active, setActive] = useState(0);
+
+  const thumbs = images.slice(0, 3);
+  const more = images.length - thumbs.length;
+
+  const includedItems = [
+    "Professional consultation",
+    "Expert service by trained stylists",
+    "Premium quality products",
+  ];
+
+  return (
+    <aside className="hidden overflow-hidden rounded-xl border border-[#DAE2EC] bg-white p-3.5 shadow-[0_10px_30px_-22px_rgba(15,35,75,0.35)] xl:sticky xl:top-24 xl:col-start-1 xl:row-span-2 xl:row-start-1 xl:block">
+
+      {/* Main Gallery Image */}
+      <button
+        type="button"
+        onClick={() => onOpen(active)}
+        aria-label="Open photo"
+        className="group block aspect-[4/3] w-full cursor-pointer overflow-hidden rounded-lg bg-[#f3f7fd]"
+      >
+        <Photo
+          key={images[active]}
+          src={images[active]}
+          alt={`${name} photo ${active + 1}`}
+          className="h-full w-full"
+          imgClassName="transition-transform duration-500 group-hover:scale-105"
+        />
+      </button>
+
+      {/* Gallery Thumbnails */}
+      {thumbs.length > 1 && (
+        <div className="mt-2 grid grid-cols-3 gap-2">
+          {thumbs.map((src, i) => {
+            const isLast = i === thumbs.length - 1 && more > 0;
+
+            return (
+              <button
+                key={src}
+                type="button"
+                onClick={() => {
+                  if (isLast) {
+                    onOpen(i);
+                  } else {
+                    setActive(i);
+                  }
+                }}
+                aria-label={
+                  isLast
+                    ? `View all ${images.length} photos`
+                    : `Show photo ${i + 1}`
+                }
+                className={`relative aspect-[4/3] cursor-pointer overflow-hidden rounded-md transition ${
+                  i === active && !isLast
+                    ? "ring-2 ring-[#134a8e] ring-offset-1"
+                    : "opacity-90 hover:opacity-100"
+                }`}
+              >
+                <Photo
+                  src={src}
+                  className="h-full w-full"
+                />
+
+                {isLast && (
+                  <span className="absolute inset-0 flex items-center justify-center bg-[#102d55]/55 text-sm font-bold text-white">
+                    +{more}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Service Information Card */}
+      <div className="mt-3 overflow-hidden rounded-lg border border-[#DAE2EC] bg-[#f3f7fd]">
+
+        {/* Selected Service */}
+        <div className="p-3.5">
+          {service ? (
+            <>
+              <div className="flex items-start gap-3">
+
+                {/* Service Icon */}
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#DAE2EC] bg-white text-[#134a8e]">
+                  <Svg className="h-6 w-6">
+                    <path d="M6 3v6a3 3 0 0 0 6 0V3" />
+                    <path d="M9 3v18" />
+                    <path d="M18 3a3 3 0 0 0-3 3v4a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z" />
+                    <path d="M18 13v8" />
+                  </Svg>
+                </div>
+
+                {/* Service Details */}
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-bold leading-tight text-slate-900">
+                    {service.name}
+                  </p>
+
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                    {service.desc}
+                  </p>
+                </div>
+              </div>
+
+              {/* Duration and Price */}
+              <div className="mt-3 flex items-center gap-5 border-t border-[#DAE2EC] pt-3 text-sm text-slate-800">
+                <span className="flex items-center gap-1.5">
+                  <ClockIcon className="h-4 w-4 text-[#134a8e]" />
+                  {service.duration} mins
+                </span>
+
+                <span className="font-bold text-slate-900">
+                  {money(service.price)}
+                </span>
+              </div>
+            </>
+          ) : (
+            <div>
+              <p className="text-sm font-bold text-slate-900">
+                Choose your service
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                Select a service to view its details and what's included.
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* What's Included */}
+        <div className="border-t border-[#DAE2EC] bg-white/70 p-3.5">
+          <h3 className="mb-2.5 text-sm font-bold text-slate-900">
+            What's Included?
+          </h3>
+
+          <ul className="space-y-2.5">
+            {includedItems.map((item) => (
+              <li
+                key={item}
+                className="flex items-start gap-2 text-xs leading-relaxed text-slate-700"
+              >
+                <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center text-[#134a8e]">
+                  <CheckIcon className="h-3.5 w-3.5" />
+                </span>
+
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
 
-      {/* Desktop: 1 big + 4 small mosaic */}
-      <div className="relative hidden md:block">
-      <div className="grid h-[320px] grid-cols-4 grid-rows-2 gap-2 overflow-hidden rounded-xl lg:h-[380px]">
-        {images.slice(0, 5).map((src, i) => (
-          <button
-            key={src}
-            type="button"
-            onClick={() => onOpen(i)}
-            aria-label={`Open photo ${i + 1} of ${images.length}`}
-            className={`group relative cursor-pointer overflow-hidden ${i === 0 ? "col-span-2 row-span-2" : ""}`}
-          >
-            <Photo
-              src={src}
-              alt={`${name} photo ${i + 1}`}
-              className="h-full w-full"
-              imgClassName="transition duration-500 group-hover:scale-105"
-            />
-            <span className="absolute inset-0 bg-black/0 transition group-hover:bg-black/10" />
-          </button>
-        ))}
-      </div>
-
-        <button
-          type="button"
-          onClick={() => onOpen(0)}
-          className="absolute bottom-3 right-3 flex cursor-pointer items-center gap-2 rounded-md bg-white px-3.5 py-2 text-sm font-semibold text-slate-800 shadow-md ring-1 ring-black/5 transition hover:bg-slate-50"
-        >
-          <GridIcon /> View all {images.length} photos
-        </button>
-      </div>
-    </div>
+    </aside>
   );
 }
 
@@ -399,7 +556,7 @@ function OptionCard({ selected, onClick, children }) {
       role="radio"
       aria-checked={selected}
       onClick={onClick}
-      className={`flex w-full cursor-pointer items-center gap-3 rounded-md border p-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134a8e]/40 sm:p-3.5 ${
+      className={`group flex w-full cursor-pointer items-center gap-3 rounded-lg border p-3 text-left shadow-[0_2px_8px_-6px_rgba(15,35,75,0.25)] transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134a8e]/40 hover:-translate-y-[1px] hover:shadow-[0_8px_18px_-12px_rgba(15,35,75,0.35)] sm:gap-4 sm:p-3.5 ${
         selected
           ? "border-[#134a8e] bg-[#f3f7fd] ring-1 ring-[#134a8e]"
           : "border-[#d5d5d5] bg-white hover:border-[#134a8e]/50"
@@ -444,6 +601,8 @@ function SummaryRow({ label, value, muted }) {
 
 export default function BookingPage() {
   const topRef = useRef(null);
+  const heroRef = useRef(null);
+  const [showStickyBanner, setShowStickyBanner] = useState(false);
 
   const [step, setStep] = useState(0);
   const [serviceId, setServiceId] = useState(null);
@@ -456,6 +615,19 @@ export default function BookingPage() {
   const [submitting, setSubmitting] = useState(false);
   const [bookingId, setBookingId] = useState(null);
   const [lightbox, setLightbox] = useState(null); // null or photo index
+
+  useEffect(() => {
+    const hero = heroRef.current;
+    if (!hero || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setShowStickyBanner(!entry.isIntersecting),
+      { threshold: 0, rootMargin: "-72px 0px 0px 0px" }
+    );
+
+    observer.observe(hero);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const start = new Date();
@@ -593,7 +765,7 @@ export default function BookingPage() {
               <Photo
                 src={s.image}
                 alt={s.name}
-                className="h-[76px] w-[76px] shrink-0 rounded-lg sm:h-24 sm:w-28"
+                className="h-[82px] w-[92px] shrink-0 rounded-lg sm:h-[92px] sm:w-[116px] [&>img]:transition-transform [&>img]:duration-500 group-hover:[&>img]:scale-105"
               />
               <div className="min-w-0 flex-1">
                 <p className="font-bold text-slate-900">{s.name}</p>
@@ -867,37 +1039,108 @@ export default function BookingPage() {
 
   return (
     <main ref={topRef} className="w-full scroll-mt-4 bg-[#f6f8fc] pb-28 lg:pb-12">
-      <div className="mx-auto w-full max-w-[1628px] px-4 pt-5 sm:px-6 sm:pt-8 lg:px-20">
-        <Link href="/" className="inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-[#134a8e]">
-          <ChevronLeft /> Back to home
-        </Link>
-
-        {/* Photos (like RedBus / AbhiBus) */}
-        <div className="mt-3">
-          <PhotoHero images={business.gallery} name={business.name} onOpen={setLightbox} />
-        </div>
-
-        {/* Business info */}
-        <div className="mt-4 flex flex-wrap items-start justify-between gap-x-6 gap-y-2 md:mt-0">
-          <div className="min-w-0">
-            <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">{business.name}</h1>
-            <p className="mt-0.5 text-sm text-slate-500">{business.area}</p>
+      {/* ---------- Banner (full width) ---------- */}
+      <section ref={heroRef} className="relative overflow-hidden lg:bg-gradient-to-b lg:from-[#fce7f3] lg:via-[#f3e8ff] lg:to-[#f6f8fc] lg:pb-24">
+        {/* Cover photo on the right, fading into the background */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 hidden w-[58%] lg:block">
+          <div
+            className="h-full w-full"
+            style={{
+              maskImage: "linear-gradient(to right, transparent, #000 40%)",
+              WebkitMaskImage: "linear-gradient(to right, transparent, #000 40%)",
+            }}
+          >
+            <img src={business.gallery[1]} alt="" className="h-full w-full object-cover object-center" />
           </div>
-          <p className="flex items-center gap-1.5 rounded-md bg-emerald-600 px-2.5 py-1 text-sm font-bold text-white">
-            <StarIcon className="h-3.5 w-3.5 text-white" /> {business.rating}
-            <span className="text-xs font-medium text-white/85">
-              ({business.reviews.toLocaleString("en-IN")} reviews)
-            </span>
-          </p>
+          <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#f6f8fc] to-transparent" />
         </div>
 
-        <h2 className="mt-6 text-lg font-bold tracking-tight text-slate-900 sm:text-xl">Book your appointment</h2>
+        <div className="relative mx-auto w-full max-w-[1628px] px-4 pt-5 sm:px-6 sm:pt-8 lg:px-10 2xl:px-20">
+          <Link href="/" className="inline-flex items-center gap-1 text-sm font-medium text-[#134a8e] hover:underline">
+            <ChevronLeft /> Back to home
+          </Link>
 
-        <div className="mt-3 grid gap-5 lg:grid-cols-[1fr_360px] lg:items-start lg:gap-6">
-          {/* Left column */}
-          <div className="min-w-0 space-y-4">
+          {/* Mobile / tablet photo banner */}
+          <BannerSlider
+            images={business.gallery}
+            name={business.name}
+            onOpen={setLightbox}
+            viewerOpen={lightbox !== null}
+          />
+
+          <div className="mt-4 lg:mt-6">
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl lg:text-4xl">
+              Book your appointment
+            </h1>
+            <p className="mt-1 text-sm text-slate-600 sm:text-base lg:mt-2 lg:text-lg">
+              You’re booking{" "}
+              <span className="font-semibold text-slate-900">{service ? service.name : "a service"}</span> at{" "}
+              {business.name}
+            </p>
+            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <p className="flex items-center gap-1.5 rounded-md bg-emerald-600 px-2.5 py-1 text-sm font-bold text-white">
+                <StarIcon className="h-3.5 w-3.5 text-white" /> {business.rating}
+                <span className="text-xs font-medium text-white/85">
+                  ({business.reviews.toLocaleString("en-IN")} reviews)
+                </span>
+              </p>
+              <p className="text-sm text-slate-500">{business.area}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Compact sticky business banner: appears after the main hero scrolls away. */}
+      <div
+        className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${
+          showStickyBanner
+            ? "translate-y-0 opacity-100"
+            : "-translate-y-full opacity-0 pointer-events-none"
+        }`}
+        aria-hidden={!showStickyBanner}
+      >
+        <div className="border-b border-[#DAE2EC] bg-white/95 shadow-[0_8px_24px_-18px_rgba(15,35,75,0.35)] backdrop-blur-xl">
+          <div className="mx-auto flex max-w-[1628px] items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-10 2xl:px-20">
+            <div className="flex min-w-0 items-center gap-3">
+              <Photo
+                src={business.gallery[0]}
+                alt={business.name}
+                className="h-10 w-12 shrink-0 rounded-md"
+                imgClassName="object-cover"
+              />
+              <div className="min-w-0">
+                <p className="truncate text-sm font-bold text-slate-900">{business.name}</p>
+                <p className="truncate text-xs text-slate-500">
+                  {service ? service.name : "Book your appointment"} · {business.area}
+                </p>
+              </div>
+            </div>
+            <div className="hidden shrink-0 items-center gap-4 sm:flex">
+              <span className="text-xs font-semibold text-slate-500">
+                Step {step + 1} of {steps.length}
+              </span>
+              <span className="h-1.5 w-24 overflow-hidden rounded-full bg-slate-100">
+                <span
+                  className="block h-full rounded-full bg-[#134a8e] transition-all duration-300"
+                  style={{ width: `${((step + 1) / steps.length) * 100}%` }}
+                />
+              </span>
+              <span className="text-sm font-bold text-[#134a8e]">{money(total)}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ---------- Cards (overlap the banner a little, like the reference) ---------- */}
+      <div className="relative mx-auto mt-5 w-full max-w-[1628px] px-4 sm:px-6 lg:-mt-16 lg:px-10 2xl:px-20">
+        <div className="grid gap-5 lg:grid-cols-[1fr_360px] lg:items-start lg:gap-6 xl:grid-cols-[300px_minmax(0,1fr)_340px]">
+          {/* Photos + selected service (xl and up) */}
+          <GallerySide images={business.gallery} name={business.name} service={service} onOpen={setLightbox} />
+
+          {/* Steps column (stepper + step card; become grid items on xl) */}
+          <div className="flex min-w-0 flex-col gap-4 xl:contents">
             {/* Stepper */}
-            <div className="rounded-md border border-[#DAE2EC] bg-white p-4 sm:px-6 sm:py-5">
+            <div className="rounded-xl border border-[#DAE2EC] bg-white p-4 shadow-[0_8px_24px_-20px_rgba(15,35,75,0.25)] sm:px-6 sm:py-5 xl:col-span-2 xl:col-start-2 xl:row-start-1">
               <ol className="hidden items-center sm:flex">
                 {steps.map((label, i) => (
                   <li key={label} className={`flex items-center ${i < steps.length - 1 ? "flex-1" : ""}`}>
@@ -951,7 +1194,7 @@ export default function BookingPage() {
             </div>
 
             {/* Step card */}
-            <section className="rounded-md border border-[#DAE2EC] bg-white p-4 sm:p-6">
+            <section className="rounded-xl border border-[#DAE2EC] bg-white p-4 shadow-[0_10px_30px_-24px_rgba(15,35,75,0.28)] sm:p-6 xl:col-start-2 xl:row-start-2">
               <h2 className="text-lg font-bold tracking-tight text-slate-900 sm:text-xl">{stepTitles[step][0]}</h2>
               <p className="mb-5 mt-0.5 text-sm text-slate-500">{stepTitles[step][1]}</p>
 
@@ -966,17 +1209,9 @@ export default function BookingPage() {
           </div>
 
           {/* Summary (laptop and up) */}
-          <aside className="hidden rounded-md border border-[#DAE2EC] bg-white p-5 lg:sticky lg:top-6 lg:block">
+          <aside className="hidden rounded-xl border border-[#DAE2EC] bg-white p-5 shadow-[0_10px_30px_-22px_rgba(15,35,75,0.28)] lg:sticky lg:top-24 lg:block xl:col-start-3 xl:row-start-2">
             <h2 className="text-base font-bold text-slate-900">Booking summary</h2>
             <p className="text-[13px] text-slate-500">{business.name}</p>
-
-            {/* Selected service photo (falls back to the salon cover) */}
-            <Photo
-              key={service ? service.id : "cover"}
-              src={service ? service.image : business.gallery[0]}
-              alt={service ? service.name : business.name}
-              className="mt-3 aspect-[16/9] w-full rounded-md"
-            />
 
             <div className="mt-3 divide-y divide-slate-100 border-t border-slate-100">
               <SummaryRow label="Service" value={service ? service.name : "Not selected"} muted={!service} />
