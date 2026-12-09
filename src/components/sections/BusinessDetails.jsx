@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
   BookingSummary,
+  BookingMobileGallery,
   Service,
   Provider,
   DateTime,
@@ -175,6 +176,10 @@ export default function BookingPageDetails({
         >
           ← Back to home
         </Link>
+        <BookingMobileGallery
+          images={business.images}
+          name={business.business_name}
+        />
 
         {/* Page title */}
         <h1 className="mt-3 text-2xl font-bold text-slate-900 sm:text-3xl">
@@ -201,8 +206,8 @@ export default function BookingPageDetails({
                     >
                       <span
                         className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold ${index <= step
-                            ? "bg-[#134a8e] text-white"
-                            : "bg-slate-100 text-slate-400"
+                          ? "bg-[#134a8e] text-white"
+                          : "bg-slate-100 text-slate-400"
                           }`}
                       >
                         {index < step ? "✓" : index + 1}

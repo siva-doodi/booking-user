@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 /* ---------------------------------- Data ---------------------------------- */
 
@@ -10,11 +10,14 @@ const business = {
   area: "Banjara Hills, Hyderabad",
   rating: 4.6,
   reviews: 913,
-  cover: "https://images.unsplash.com/photo-1560066984-138dadb4c035?w=1400&q=80",
+  // Add as many photos as you like. First one is the big hero image on desktop.
   gallery: [
-    "https://images.unsplash.com/photo-1560066984-138dadb4c035?w=800&q=80",
-    "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=800&q=80",
-    "https://images.unsplash.com/photo-1562322140-8baeececf3df?w=800&q=80",
+    "https://images.unsplash.com/photo-1560066984-138dadb4c035?w=1400&q=80",
+    "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=1400&q=80",
+    "https://images.unsplash.com/photo-1562322140-8baeececf3df?w=1400&q=80",
+    "https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?w=1400&q=80",
+    "https://images.unsplash.com/photo-1600948836101-f9ffda59d250?w=1400&q=80",
+    "https://images.unsplash.com/photo-1519823551278-64ac92734fb1?w=1400&q=80",
   ],
 };
 
@@ -119,6 +122,27 @@ const ChevronLeft = ({ className = "h-4 w-4" }) => (
   </Svg>
 );
 
+const ChevronRight = ({ className = "h-4 w-4" }) => (
+  <Svg className={className} strokeWidth={2}>
+    <path d="m9 6 6 6-6 6" />
+  </Svg>
+);
+
+const CloseIcon = ({ className = "h-5 w-5" }) => (
+  <Svg className={className} strokeWidth={2}>
+    <path d="M6 6l12 12M18 6 6 18" />
+  </Svg>
+);
+
+const GridIcon = ({ className = "h-4 w-4" }) => (
+  <Svg className={className}>
+    <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />
+    <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" />
+    <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" />
+    <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" />
+  </Svg>
+);
+
 const UsersIcon = () => (
   <Svg className="h-5 w-5">
     <circle cx="9" cy="8" r="3.5" />
@@ -128,9 +152,9 @@ const UsersIcon = () => (
   </Svg>
 );
 
-function StarIcon() {
+function StarIcon({ className = "h-3.5 w-3.5 text-amber-500" }) {
   return (
-    <svg viewBox="0 0 20 20" fill="currentColor" className="h-3.5 w-3.5 text-amber-500" aria-hidden="true">
+    <svg viewBox="0 0 20 20" fill="currentColor" className={className} aria-hidden="true">
       <path d="M10 1.5l2.6 5.5 6 .8-4.4 4.2 1.1 6L10 15.1 4.7 18l1.1-6L1.4 7.8l6-.8L10 1.5Z" />
     </svg>
   );
@@ -155,7 +179,9 @@ function Photo({ src, alt = "", className = "", imgClassName = "" }) {
   );
 }
 
-function Gallery({ images, name }) {
+/* ---- Photo hero: swipe carousel on mobile, mosaic grid on desktop ---- */
+
+function PhotoHero({ images, name, onOpen }) {
   const ref = useRef(null);
   const [index, setIndex] = useState(0);
 
@@ -164,36 +190,190 @@ function Gallery({ images, name }) {
     if (el) setIndex(Math.round(el.scrollLeft / el.clientWidth));
   };
 
-  const show = (i) => ref.current?.scrollTo({ left: i * ref.current.clientWidth, behavior: "smooth" });
-
   return (
-    <div className="mt-3">
-      <div
-        ref={ref}
-        onScroll={onScroll}
-        className="flex snap-x snap-mandatory overflow-x-auto rounded-md [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      >
-        {images.map((src, i) => (
-          <Photo
+    <div>
+      {/* Mobile: full-width swipe carousel */}
+      <div className="relative md:hidden">
+        <div
+          ref={ref}
+          onScroll={onScroll}
+          className="flex snap-x snap-mandatory overflow-x-auto rounded-xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {images.map((src, i) => (
+            <button
+              key={src}
+              type="button"
+              onClick={() => onOpen(i)}
+              aria-label={`Open photo ${i + 1} of ${images.length}`}
+              className="aspect-[4/3] w-full shrink-0 snap-center cursor-pointer"
+            >
+              <Photo src={src} alt={`${name} photo ${i + 1}`} className="h-full w-full" />
+            </button>
+          ))}
+        </div>
+
+        <span className="pointer-events-none absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur">
+          <GridIcon className="h-3.5 w-3.5" /> {index + 1}/{images.length}
+        </span>
+
+        <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-1.5">
+          {images.map((src, i) => (
+            <span
+              key={src}
+              className={`h-1.5 rounded-full transition-all ${i === index ? "w-5 bg-white" : "w-1.5 bg-white/60"}`}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* Desktop: 1 big + 4 small mosaic */}
+      <div className="relative hidden md:block">
+      <div className="grid h-[320px] grid-cols-4 grid-rows-2 gap-2 overflow-hidden rounded-xl lg:h-[380px]">
+        {images.slice(0, 5).map((src, i) => (
+          <button
             key={src}
-            src={src}
-            alt={`${name} photo ${i + 1}`}
-            className="aspect-[16/9] w-full shrink-0 snap-center"
-          />
+            type="button"
+            onClick={() => onOpen(i)}
+            aria-label={`Open photo ${i + 1} of ${images.length}`}
+            className={`group relative cursor-pointer overflow-hidden ${i === 0 ? "col-span-2 row-span-2" : ""}`}
+          >
+            <Photo
+              src={src}
+              alt={`${name} photo ${i + 1}`}
+              className="h-full w-full"
+              imgClassName="transition duration-500 group-hover:scale-105"
+            />
+            <span className="absolute inset-0 bg-black/0 transition group-hover:bg-black/10" />
+          </button>
         ))}
       </div>
-      <div className="mt-2 flex justify-center gap-1.5">
+
+        <button
+          type="button"
+          onClick={() => onOpen(0)}
+          className="absolute bottom-3 right-3 flex cursor-pointer items-center gap-2 rounded-md bg-white px-3.5 py-2 text-sm font-semibold text-slate-800 shadow-md ring-1 ring-black/5 transition hover:bg-slate-50"
+        >
+          <GridIcon /> View all {images.length} photos
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ---- Fullscreen lightbox ---- */
+
+function Lightbox({ images, index, onClose, onChange, name }) {
+  const touchX = useRef(null);
+  const thumbsRef = useRef(null);
+
+  const go = useCallback(
+    (dir) => onChange((i) => (i + dir + images.length) % images.length),
+    [images.length, onChange]
+  );
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === "Escape") onClose();
+      if (e.key === "ArrowRight") go(1);
+      if (e.key === "ArrowLeft") go(-1);
+    };
+    document.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [go, onClose]);
+
+  useEffect(() => {
+    const el = thumbsRef.current?.children[index];
+    el?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+  }, [index]);
+
+  const onTouchEnd = (e) => {
+    if (touchX.current == null) return;
+    const dx = e.changedTouches[0].clientX - touchX.current;
+    if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
+    touchX.current = null;
+  };
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${name} photos`}
+      className="fixed inset-0 z-50 flex flex-col bg-black/95"
+    >
+      {/* Top bar */}
+      <div className="flex items-center justify-between px-4 py-3 text-white">
+        <div className="min-w-0">
+          <p className="truncate text-sm font-semibold">{name}</p>
+          <p className="text-xs text-white/70">
+            {index + 1} of {images.length}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close photos"
+          className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/10 transition hover:bg-white/20"
+        >
+          <CloseIcon />
+        </button>
+      </div>
+
+      {/* Main image */}
+      <div
+        className="relative flex min-h-0 flex-1 items-center justify-center px-2 sm:px-16"
+        onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
+        onTouchEnd={onTouchEnd}
+        onClick={(e) => e.target === e.currentTarget && onClose()}
+      >
+        <img
+          key={images[index]}
+          src={images[index]}
+          alt={`${name} photo ${index + 1}`}
+          className="max-h-full max-w-full select-none rounded-md object-contain"
+          draggable={false}
+        />
+
+        <button
+          type="button"
+          onClick={() => go(-1)}
+          aria-label="Previous photo"
+          className="absolute left-3 top-1/2 hidden h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/30 sm:flex"
+        >
+          <ChevronLeft className="h-5 w-5" />
+        </button>
+        <button
+          type="button"
+          onClick={() => go(1)}
+          aria-label="Next photo"
+          className="absolute right-3 top-1/2 hidden h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/30 sm:flex"
+        >
+          <ChevronRight className="h-5 w-5" />
+        </button>
+      </div>
+
+      {/* Thumbnails */}
+      <div
+        ref={thumbsRef}
+        className="flex gap-2 overflow-x-auto px-4 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:justify-center"
+      >
         {images.map((src, i) => (
           <button
             key={src}
             type="button"
+            onClick={() => onChange(i)}
             aria-label={`Show photo ${i + 1}`}
             aria-current={i === index}
-            onClick={() => show(i)}
-            className={`h-1.5  cursor-pointer rounded-full transition-all ${
-              i === index ? "w-5 bg-[#134a8e]" : "w-1.5 bg-slate-300 hover:bg-slate-400"
+            className={`h-14 w-20 shrink-0 cursor-pointer overflow-hidden rounded-md transition sm:h-16 sm:w-24 ${
+              i === index ? "opacity-100 ring-2 ring-white" : "opacity-50 hover:opacity-80"
             }`}
-          />
+          >
+            <Photo src={src} className="h-full w-full" />
+          </button>
         ))}
       </div>
     </div>
@@ -219,7 +399,7 @@ function OptionCard({ selected, onClick, children }) {
       role="radio"
       aria-checked={selected}
       onClick={onClick}
-      className={`flex cursor-pointer w-full items-center gap-3 rounded-md border p-3.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134a8e]/40 sm:p-4 ${
+      className={`flex w-full cursor-pointer items-center gap-3 rounded-md border p-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134a8e]/40 sm:p-3.5 ${
         selected
           ? "border-[#134a8e] bg-[#f3f7fd] ring-1 ring-[#134a8e]"
           : "border-[#d5d5d5] bg-white hover:border-[#134a8e]/50"
@@ -275,6 +455,7 @@ export default function BookingPage() {
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [bookingId, setBookingId] = useState(null);
+  const [lightbox, setLightbox] = useState(null); // null or photo index
 
   useEffect(() => {
     const start = new Date();
@@ -409,14 +590,19 @@ export default function BookingPage() {
         <div role="radiogroup" aria-label="Service" className="space-y-3">
           {services.map((s) => (
             <OptionCard key={s.id} selected={serviceId === s.id} onClick={() => setServiceId(s.id)}>
+              <Photo
+                src={s.image}
+                alt={s.name}
+                className="h-[76px] w-[76px] shrink-0 rounded-lg sm:h-24 sm:w-28"
+              />
               <div className="min-w-0 flex-1">
                 <p className="font-bold text-slate-900">{s.name}</p>
                 <p className="mt-0.5 line-clamp-1 text-[13px] text-slate-500">{s.desc}</p>
                 <p className="mt-1 flex items-center gap-1 text-xs font-medium text-slate-500">
                   <ClockIcon /> {s.duration} min
                 </p>
+                <p className="mt-1 text-base font-bold text-slate-900">{money(s.price)}</p>
               </div>
-              <span className="shrink-0 text-base font-bold text-slate-900">{money(s.price)}</span>
             </OptionCard>
           ))}
         </div>
@@ -475,7 +661,7 @@ export default function BookingPage() {
                     setDate(d);
                     setSlot(null);
                   }}
-                  className={`flex w-[68px] cursor-pointer shrink-0 flex-col items-center rounded-md border py-2.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134a8e]/40 sm:w-auto ${
+                  className={`flex w-[68px] shrink-0 cursor-pointer flex-col items-center rounded-md border py-2.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134a8e]/40 sm:w-auto ${
                     selected
                       ? "border-[#134a8e] bg-[#134a8e] text-white"
                       : "border-[#d5d5d5] bg-white text-slate-800 hover:border-[#134a8e]/50"
@@ -638,7 +824,7 @@ export default function BookingPage() {
             <button
               type="button"
               onClick={() => goTo(b.edit)}
-              className="cursor-pointer shrink-0 text-sm font-semibold text-[#134a8e] hover:underline"
+              className="shrink-0 cursor-pointer text-sm font-semibold text-[#134a8e] hover:underline"
             >
               Edit
             </button>
@@ -660,7 +846,7 @@ export default function BookingPage() {
       type="button"
       onClick={next}
       disabled={continueDisabled}
-      className={`cursor-pointer h-11 whitespace-nowrap rounded-md bg-[#134a8e] px-6 text-sm font-semibold text-white transition hover:bg-[#0f3b72] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134a8e]/40 focus-visible:ring-offset-2 active:scale-95 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:active:scale-100 ${extra}`}
+      className={`h-11 cursor-pointer whitespace-nowrap rounded-md bg-[#134a8e] px-6 text-sm font-semibold text-white transition hover:bg-[#0f3b72] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134a8e]/40 focus-visible:ring-offset-2 active:scale-95 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:active:scale-100 ${extra}`}
     >
       {continueLabel}
     </button>
@@ -671,7 +857,7 @@ export default function BookingPage() {
       <button
         type="button"
         onClick={back}
-        className={`cursor-pointer flex h-11 items-center justify-center gap-1 rounded-md border border-[#d5d5d5] bg-white px-4 text-sm font-semibold text-slate-700 transition hover:border-[#134a8e] hover:text-[#134a8e] ${extra}`}
+        className={`flex h-11 cursor-pointer items-center justify-center gap-1 rounded-md border border-[#d5d5d5] bg-white px-4 text-sm font-semibold text-slate-700 transition hover:border-[#134a8e] hover:text-[#134a8e] ${extra}`}
       >
         <ChevronLeft /> Back
       </button>
@@ -682,32 +868,32 @@ export default function BookingPage() {
   return (
     <main ref={topRef} className="w-full scroll-mt-4 bg-[#f6f8fc] pb-28 lg:pb-12">
       <div className="mx-auto w-full max-w-[1628px] px-4 pt-5 sm:px-6 sm:pt-8 lg:px-20">
-        {/* Page heading */}
         <Link href="/" className="inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-[#134a8e]">
           <ChevronLeft /> Back to home
         </Link>
-        <div className="mt-2 flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Book your appointment</h1>
 
+        {/* Photos (like RedBus / AbhiBus) */}
+        <div className="mt-3">
+          <PhotoHero images={business.gallery} name={business.name} onOpen={setLightbox} />
         </div>
 
-        {/* Business cover */}
-        {/* <div className="relative mt-4 h-32 overflow-hidden rounded-md sm:h-44">
-          <Photo src={business.cover} alt={business.name} className="absolute inset-0" />
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-900/75 via-slate-900/20 to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-x-4 gap-y-1 p-4 text-white sm:p-5">
-            <div className="min-w-0">
-              <p className="truncate text-lg font-bold sm:text-2xl">{business.name}</p>
-              <p className="truncate text-[13px] text-white/85">{business.area}</p>
-            </div>
-            <p className="flex items-center gap-1.5 text-sm font-semibold">
-              <StarIcon /> {business.rating}
-              <span className="font-normal text-white/80">({business.reviews.toLocaleString("en-IN")} reviews)</span>
-            </p>
+        {/* Business info */}
+        <div className="mt-4 flex flex-wrap items-start justify-between gap-x-6 gap-y-2 md:mt-0">
+          <div className="min-w-0">
+            <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">{business.name}</h1>
+            <p className="mt-0.5 text-sm text-slate-500">{business.area}</p>
           </div>
-        </div> */}
+          <p className="flex items-center gap-1.5 rounded-md bg-emerald-600 px-2.5 py-1 text-sm font-bold text-white">
+            <StarIcon className="h-3.5 w-3.5 text-white" /> {business.rating}
+            <span className="text-xs font-medium text-white/85">
+              ({business.reviews.toLocaleString("en-IN")} reviews)
+            </span>
+          </p>
+        </div>
 
-        <div className="mt-5 grid gap-5 lg:grid-cols-[1fr_360px] lg:items-start lg:gap-6">
+        <h2 className="mt-6 text-lg font-bold tracking-tight text-slate-900 sm:text-xl">Book your appointment</h2>
+
+        <div className="mt-3 grid gap-5 lg:grid-cols-[1fr_360px] lg:items-start lg:gap-6">
           {/* Left column */}
           <div className="min-w-0 space-y-4">
             {/* Stepper */}
@@ -720,7 +906,7 @@ export default function BookingPage() {
                       disabled={i > step}
                       onClick={() => goTo(i)}
                       aria-current={i === step ? "step" : undefined}
-                      className="cursor-pointer flex shrink-0 items-center gap-2 disabled:cursor-default"
+                      className="flex shrink-0 cursor-pointer items-center gap-2 disabled:cursor-default"
                     >
                       <span
                         className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold transition ${
@@ -783,7 +969,14 @@ export default function BookingPage() {
           <aside className="hidden rounded-md border border-[#DAE2EC] bg-white p-5 lg:sticky lg:top-6 lg:block">
             <h2 className="text-base font-bold text-slate-900">Booking summary</h2>
             <p className="text-[13px] text-slate-500">{business.name}</p>
-            <Gallery images={business.gallery} name={business.name} />
+
+            {/* Selected service photo (falls back to the salon cover) */}
+            <Photo
+              key={service ? service.id : "cover"}
+              src={service ? service.image : business.gallery[0]}
+              alt={service ? service.name : business.name}
+              className="mt-3 aspect-[16/9] w-full rounded-md"
+            />
 
             <div className="mt-3 divide-y divide-slate-100 border-t border-slate-100">
               <SummaryRow label="Service" value={service ? service.name : "Not selected"} muted={!service} />
@@ -813,6 +1006,17 @@ export default function BookingPage() {
           {continueBtn()}
         </div>
       </div>
+
+      {/* Fullscreen photo viewer */}
+      {lightbox !== null && (
+        <Lightbox
+          images={business.gallery}
+          index={lightbox}
+          onChange={setLightbox}
+          onClose={() => setLightbox(null)}
+          name={business.name}
+        />
+      )}
     </main>
   );
 }

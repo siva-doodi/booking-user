@@ -13,4 +13,5 @@ export { default as DateTime } from "./booking/DateTime";
 export { default as OurDetails } from "./booking/OurDetails";
 export { default as Review } from "./booking/Review";
 export { default as BookingSummary } from "./booking/BookingSummary";
+export { default as BookingMobileGallery } from "./booking/BookingMobileGallery";
 export { default as BookingReceipt } from "./booking/BookingReceipt";
