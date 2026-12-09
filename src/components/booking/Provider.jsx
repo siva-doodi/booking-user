@@ -78,7 +78,6 @@ export default function Provider({
                 </p>
               )}
             </div>
-
             <span className={`h-5 w-5 shrink-0 rounded-full border-2 ${
               active
                 ? "border-[#134a8e] bg-[#134a8e]"

@@ -10,7 +10,6 @@ const getToday = () => {
     today.setHours(0, 0, 0, 0);
     return today;
 };
-
 const toISO = (date) => {
     if (!date) return null;
 

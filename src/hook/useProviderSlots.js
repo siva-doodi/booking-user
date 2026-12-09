@@ -12,7 +12,6 @@ export default function useProviderSlots(
   const [slots, setSlots] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-
   useEffect(() => {
     if (!branchId || !providerId || !serviceId || !appointmentDate) {
       setSlots([]);

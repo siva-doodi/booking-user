@@ -12,8 +12,6 @@ import {
   LoginModal,
   BookingReceipt
 } from "..";
-
-
 import useBookingPage from "@/hook/useBookingPage";
 
 const steps = [

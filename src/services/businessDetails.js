@@ -52,8 +52,6 @@ export const getProviderAvailableSlots = async (
 
   return response.data.data;
 };
-
-
 // 4. Create appointment booking
 export const createBooking = async (bookingData, token) => {
   const response = await axiosInstance.post(
