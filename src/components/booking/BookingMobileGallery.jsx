@@ -121,7 +121,7 @@ function Lightbox({ images, index, setIndex, onClose, name }) {
 }
 
 /* ---------------- Mobile / tablet gallery (hidden on laptop) ---------------- */
-/* Compact photo strip: ~150px tall, next photo peeks in, auto-scrolls gently. */
+/* Banner: one full-width photo at a time, same height, slides automatically. */
 
 const AUTOPLAY_MS = 3000;
 
@@ -140,41 +140,16 @@ export default function BookingMobileGallery({ images = [], name = "Business" })
 
   const paused = open || touching || reduceMotion || list.length < 2;
 
-  const scrollToCard = (i) => {
+  const scrollToSlide = (i) => {
     const el = ref.current;
-    const card = el?.children[i];
-    if (!el || !card || !el.clientWidth) return;
-    const padLeft = parseFloat(getComputedStyle(el).paddingLeft) || 0;
-    el.scrollTo({ left: card.offsetLeft - padLeft, behavior: "smooth" });
+    if (el?.clientWidth) el.scrollTo({ left: i * el.clientWidth, behavior: "smooth" });
   };
 
-  const onScroll = () => {
-    const el = ref.current;
-    if (!el || !el.clientWidth) return;
-    // At the far right edge the last card is the active one
-    if (el.scrollLeft + el.clientWidth >= el.scrollWidth - 2) {
-      setIndex(list.length - 1);
-      return;
-    }
-    const padLeft = parseFloat(getComputedStyle(el).paddingLeft) || 0;
-    let best = 0;
-    let bestDist = Infinity;
-    for (let i = 0; i < el.children.length; i++) {
-      const d = Math.abs(el.children[i].offsetLeft - padLeft - el.scrollLeft);
-      if (d < bestDist) {
-        bestDist = d;
-        best = i;
-      }
-    }
-    setIndex(best);
-  };
-
-  // Auto-scroll to the next photo, loop back to the first
+  // Slide to the next photo, loop back to the first
   useEffect(() => {
     if (paused) return;
     const t = setTimeout(() => {
-      if (document.hidden) return;
-      scrollToCard(index >= list.length - 1 ? 0 : index + 1);
+      if (!document.hidden) scrollToSlide((index + 1) % list.length);
     }, AUTOPLAY_MS);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -184,47 +159,53 @@ export default function BookingMobileGallery({ images = [], name = "Business" })
 
   return (
     <div className="mt-3 lg:hidden">
-      <div
-        ref={ref}
-        onScroll={onScroll}
-        onTouchStart={() => setTouching(true)}
-        onTouchEnd={() => setTouching(false)}
-        onTouchCancel={() => setTouching(false)}
-        className="relative -mx-4 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-4 [scroll-padding-left:1rem] [scrollbar-width:none] sm:mx-0 sm:px-0 sm:[scroll-padding-left:0] [&::-webkit-scrollbar]:hidden"
-      >
-        {list.map((src, i) => (
-          <button
-            key={`${src}-${i}`}
-            type="button"
-            onClick={() => {
-              setViewer(i);
-              setOpen(true);
-            }}
-            aria-label={`Open photo ${i + 1} of ${list.length}`}
-            className="aspect-[16/10] w-[72%] shrink-0 snap-start overflow-hidden rounded-xl sm:w-[31%]"
-          >
-            <Photo src={src} alt={`${name} photo ${i + 1}`} className="h-full w-full" />
-          </button>
-        ))}
-        {/* Keeps room so the last photo can snap to the left edge */}
-        <span className="w-1 shrink-0" aria-hidden="true" />
-      </div>
-
-      {list.length > 1 && (
-        <div className="mt-2 flex justify-center gap-1.5">
+      <div className="relative overflow-hidden rounded-xl">
+        <div
+          ref={ref}
+          onScroll={(e) => {
+            const el = e.currentTarget;
+            if (el.clientWidth) setIndex(Math.round(el.scrollLeft / el.clientWidth));
+          }}
+          onTouchStart={() => setTouching(true)}
+          onTouchEnd={() => setTouching(false)}
+          onTouchCancel={() => setTouching(false)}
+          className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
           {list.map((src, i) => (
             <button
               key={`${src}-${i}`}
               type="button"
-              aria-label={`Show photo ${i + 1}`}
-              onClick={() => scrollToCard(i)}
-              className={`h-1.5 rounded-full transition-all ${
-                i === index ? "w-4 bg-[#134a8e]" : "w-1.5 bg-slate-300"
-              }`}
-            />
+              onClick={() => {
+                setViewer(i);
+                setOpen(true);
+              }}
+              aria-label={`Open photo ${i + 1} of ${list.length}`}
+              className="aspect-[2/1] w-full shrink-0 snap-center sm:aspect-[5/2]"
+            >
+              <Photo src={src} alt={`${name} photo ${i + 1}`} className="h-full w-full" />
+            </button>
           ))}
         </div>
-      )}
+
+        {/* Light shade behind the dots */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/35 to-transparent" />
+
+        {list.length > 1 && (
+          <div className="absolute inset-x-0 bottom-2 flex justify-center gap-1.5">
+            {list.map((src, i) => (
+              <button
+                key={`${src}-${i}`}
+                type="button"
+                aria-label={`Show photo ${i + 1}`}
+                onClick={() => scrollToSlide(i)}
+                className={`h-1.5 rounded-full transition-all ${
+                  i === index ? "w-5 bg-white" : "w-1.5 bg-white/60"
+                }`}
+              />
+            ))}
+          </div>
+        )}
+      </div>
 
       {open && (
         <Lightbox
