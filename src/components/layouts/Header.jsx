@@ -221,7 +221,7 @@ export default function Header({ city = "Hyderabad" }) {
               type="button"
               onClick={handleBookingsClick}
               aria-label="My bookings"
-              className="order-5 flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-[#e8eef9] text-[#134a8e] transition hover:bg-[#dbe5f6]"
+              className="cursor-pointer order-5 flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-[#e8eef9] text-[#134a8e] transition hover:bg-[#dbe5f6]"
             >
               <BookingsIcon className="h-5 w-5" />
             </button>

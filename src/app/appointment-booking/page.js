@@ -190,7 +190,7 @@ function Gallery({ images, name }) {
             aria-label={`Show photo ${i + 1}`}
             aria-current={i === index}
             onClick={() => show(i)}
-            className={`h-1.5 rounded-full transition-all ${
+            className={`h-1.5  cursor-pointer rounded-full transition-all ${
               i === index ? "w-5 bg-[#134a8e]" : "w-1.5 bg-slate-300 hover:bg-slate-400"
             }`}
           />
@@ -219,7 +219,7 @@ function OptionCard({ selected, onClick, children }) {
       role="radio"
       aria-checked={selected}
       onClick={onClick}
-      className={`flex w-full items-center gap-3 rounded-md border p-3.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134a8e]/40 sm:p-4 ${
+      className={`flex cursor-pointer w-full items-center gap-3 rounded-md border p-3.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134a8e]/40 sm:p-4 ${
         selected
           ? "border-[#134a8e] bg-[#f3f7fd] ring-1 ring-[#134a8e]"
           : "border-[#d5d5d5] bg-white hover:border-[#134a8e]/50"
@@ -475,7 +475,7 @@ export default function BookingPage() {
                     setDate(d);
                     setSlot(null);
                   }}
-                  className={`flex w-[68px] shrink-0 flex-col items-center rounded-md border py-2.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134a8e]/40 sm:w-auto ${
+                  className={`flex w-[68px] cursor-pointer shrink-0 flex-col items-center rounded-md border py-2.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134a8e]/40 sm:w-auto ${
                     selected
                       ? "border-[#134a8e] bg-[#134a8e] text-white"
                       : "border-[#d5d5d5] bg-white text-slate-800 hover:border-[#134a8e]/50"
@@ -515,7 +515,7 @@ export default function BookingPage() {
                             disabled={disabled}
                             aria-pressed={selected}
                             onClick={() => setSlot(t)}
-                            className={`h-10 rounded-md border text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134a8e]/40 ${
+                            className={`h-10 cursor-pointer rounded-md border text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134a8e]/40 ${
                               selected
                                 ? "border-[#134a8e] bg-[#134a8e] text-white"
                                 : disabled
@@ -638,7 +638,7 @@ export default function BookingPage() {
             <button
               type="button"
               onClick={() => goTo(b.edit)}
-              className="shrink-0 text-sm font-semibold text-[#134a8e] hover:underline"
+              className="cursor-pointer shrink-0 text-sm font-semibold text-[#134a8e] hover:underline"
             >
               Edit
             </button>
@@ -660,7 +660,7 @@ export default function BookingPage() {
       type="button"
       onClick={next}
       disabled={continueDisabled}
-      className={`h-11 whitespace-nowrap rounded-md bg-[#134a8e] px-6 text-sm font-semibold text-white transition hover:bg-[#0f3b72] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134a8e]/40 focus-visible:ring-offset-2 active:scale-95 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:active:scale-100 ${extra}`}
+      className={`cursor-pointer h-11 whitespace-nowrap rounded-md bg-[#134a8e] px-6 text-sm font-semibold text-white transition hover:bg-[#0f3b72] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134a8e]/40 focus-visible:ring-offset-2 active:scale-95 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:active:scale-100 ${extra}`}
     >
       {continueLabel}
     </button>
@@ -671,7 +671,7 @@ export default function BookingPage() {
       <button
         type="button"
         onClick={back}
-        className={`flex h-11 items-center justify-center gap-1 rounded-md border border-[#d5d5d5] bg-white px-4 text-sm font-semibold text-slate-700 transition hover:border-[#134a8e] hover:text-[#134a8e] ${extra}`}
+        className={`cursor-pointer flex h-11 items-center justify-center gap-1 rounded-md border border-[#d5d5d5] bg-white px-4 text-sm font-semibold text-slate-700 transition hover:border-[#134a8e] hover:text-[#134a8e] ${extra}`}
       >
         <ChevronLeft /> Back
       </button>
@@ -720,7 +720,7 @@ export default function BookingPage() {
                       disabled={i > step}
                       onClick={() => goTo(i)}
                       aria-current={i === step ? "step" : undefined}
-                      className="flex shrink-0 items-center gap-2 disabled:cursor-default"
+                      className="cursor-pointer flex shrink-0 items-center gap-2 disabled:cursor-default"
                     >
                       <span
                         className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold transition ${

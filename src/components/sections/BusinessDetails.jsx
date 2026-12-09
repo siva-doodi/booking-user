@@ -29,7 +29,6 @@ const headings = [
   "Your details",
   "Review and confirm",
 ];
-
 const descriptions = [
   "Pick what you would like to book.",
   "Select your preferred expert.",
@@ -37,7 +36,6 @@ const descriptions = [
   "We will use these details to confirm your booking.",
   "Check everything before confirming.",
 ];
-
 export default function BookingPageDetails({
   branchId,
   initialData,
@@ -192,27 +190,25 @@ export default function BookingPageDetails({
                 {steps.map((label, index) => (
                   <li
                     key={label}
-                    className={`flex items-center ${
-                      index < steps.length - 1 ? "flex-1" : ""
-                    }`}
+                    className={`flex items-center ${index < steps.length - 1 ? "flex-1" : ""
+                      }`}
                   >
                     <button
                       type="button"
                       disabled={index > step}
                       onClick={() => goTo(index)}
-                      className="flex items-center gap-2 disabled:cursor-default"
+                      className="cursor-pointer flex items-center gap-2 disabled:cursor-default"
                     >
                       <span
-                        className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold ${
-                          index <= step
+                        className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold ${index <= step
                             ? "bg-[#134a8e] text-white"
                             : "bg-slate-100 text-slate-400"
-                        }`}
+                          }`}
                       >
                         {index < step ? "✓" : index + 1}
                       </span>
 
-                      <span className="whitespace-nowrap text-sm font-semibold">
+                      <span className="cursor-pointer whitespace-nowrap text-sm font-semibold">
                         {label}
                       </span>
                     </button>
@@ -225,6 +221,8 @@ export default function BookingPageDetails({
               </ol>
 
               {/* Mobile stepper */}
+
+              {/* Mobile stepper */}
               <div className="sm:hidden">
                 <p className="text-xs font-semibold text-[#134a8e]">
                   Step {step + 1} of {steps.length}
@@ -234,15 +232,19 @@ export default function BookingPageDetails({
 
                 <div className="mt-2 flex gap-1">
                   {steps.map((item, index) => (
-                    <span
+                    <button
                       key={item}
-                      className={`h-1 flex-1 rounded-full ${
-                        index <= step ? "bg-[#134a8e]" : "bg-slate-200"
-                      }`}
+                      type="button"
+                      disabled={index > step}
+                      aria-label={`Go to ${item} step`}
+                      onClick={() => goTo(index)}
+                      className={`h-1 flex-1 rounded-full transition-colors ${index <= step ? "bg-[#134a8e]" : "bg-slate-200"
+                        } disabled:cursor-default`}
                     />
                   ))}
                 </div>
               </div>
+
             </div>
 
             {/* Current step */}
@@ -270,7 +272,7 @@ export default function BookingPageDetails({
                   type="button"
                   onClick={back}
                   disabled={step === 0}
-                  className="h-11 rounded-md border px-4 text-sm font-semibold disabled:invisible"
+                  className="cursor-pointer h-11 rounded-md border px-4 text-sm font-semibold disabled:invisible"
                 >
                   ← Back
                 </button>
@@ -279,7 +281,7 @@ export default function BookingPageDetails({
                   type="button"
                   onClick={next}
                   disabled={!canContinue || submitting}
-                  className="h-11 min-w-[160px] rounded-md bg-[#134a8e] px-6 text-sm font-semibold text-white disabled:bg-slate-300"
+                  className="cursor-pointer h-11 min-w-[160px] rounded-md bg-[#134a8e] px-6 text-sm font-semibold text-white disabled:bg-slate-300"
                 >
                   {submitting
                     ? "Confirming..."
@@ -319,7 +321,7 @@ export default function BookingPageDetails({
             <button
               type="button"
               onClick={back}
-              className="h-11 rounded-md border px-3 text-sm font-semibold"
+              className="cursor-pointer h-11 rounded-md border px-3 text-sm font-semibold"
             >
               Back
             </button>
@@ -329,7 +331,7 @@ export default function BookingPageDetails({
             type="button"
             onClick={next}
             disabled={!canContinue || submitting}
-            className="rounded-md bg-[#134a8e] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#0e376b] disabled:cursor-not-allowed disabled:opacity-50"
+            className="cursor-pointer rounded-md bg-[#134a8e] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#0e376b] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {submitting
               ? "Confirming..."

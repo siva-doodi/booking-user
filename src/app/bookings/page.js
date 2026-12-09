@@ -341,7 +341,7 @@ function LoginRequired({ onLogin, onHome }) {
         <button
           type="button"
           onClick={onLogin}
-          className="mt-7 flex h-12 w-full items-center justify-center rounded-md bg-[#134a8e] px-6 text-sm font-semibold text-white transition hover:bg-[#0f3b72] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134a8e]/40 focus-visible:ring-offset-2"
+          className="cursor-pointer mt-7 flex h-12 w-full items-center justify-center rounded-md bg-[#134a8e] px-6 text-sm font-semibold text-white transition hover:bg-[#0f3b72] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134a8e]/40 focus-visible:ring-offset-2"
         >
           Login / Sign up
         </button>
@@ -349,7 +349,7 @@ function LoginRequired({ onLogin, onHome }) {
         <button
           type="button"
           onClick={onHome}
-          className="mt-4 text-sm font-semibold text-slate-500 transition hover:text-[#134a8e]"
+          className="cursor-pointer mt-4 text-sm font-semibold text-slate-500 transition hover:text-[#134a8e]"
         >
           Explore services
         </button>
@@ -534,7 +534,7 @@ export default function BookingsPage() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => handleTabChange(t.key)}
-                className={`flex h-10 items-center justify-center gap-1.5 rounded-[5px] px-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134a8e]/40 ${
+                className={`cursor-pointer flex h-10 items-center justify-center gap-1.5 rounded-[5px] px-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134a8e]/40 ${
                   active
                     ? "bg-[#134a8e] text-white"
                     : "text-slate-600 hover:bg-[#f3f7fd]"
@@ -543,7 +543,7 @@ export default function BookingsPage() {
                 {t.label}
 
                 <span
-                  className={`min-w-5 rounded-full px-1.5 text-[11px] font-bold leading-5 ${
+                  className={`cursor-pointer min-w-5 rounded-full px-1.5 text-[11px] font-bold leading-5 ${
                     active
                       ? "bg-white/20 text-white"
                       : "bg-slate-100 text-slate-500"
@@ -576,7 +576,7 @@ export default function BookingsPage() {
               <button
                 type="button"
                 onClick={refreshBookings}
-                className="mt-4 h-10 rounded-md bg-[#134a8e] px-5 text-sm font-semibold text-white hover:bg-[#0f3b72]"
+                className="cursor-pointer mt-4 h-10 rounded-md bg-[#134a8e] px-5 text-sm font-semibold text-white hover:bg-[#0f3b72]"
               >
                 Try again
               </button>
@@ -636,7 +636,7 @@ export default function BookingsPage() {
                   type="button"
                   disabled={!pagination.has_previous}
                   onClick={() => setPage(page - 1)}
-                  className="h-9 rounded-md border border-[#DAE2EC] bg-white px-4 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="cursor-pointer h-9 rounded-md border border-[#DAE2EC] bg-white px-4 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Previous
                 </button>
@@ -645,7 +645,7 @@ export default function BookingsPage() {
                   type="button"
                   disabled={!pagination.has_next}
                   onClick={() => setPage(page + 1)}
-                  className="h-9 rounded-md border border-[#DAE2EC] bg-white px-4 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="cursor-pointer h-9 rounded-md border border-[#DAE2EC] bg-white px-4 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Next
                 </button>

@@ -149,7 +149,7 @@ function BackButton({ onClick, className = "" }) {
         <button
             type="button"
             onClick={onClick}
-            className={`flex h-11 items-center justify-center gap-1 rounded-md border border-[#d5d5d5] bg-white px-4 text-sm font-semibold text-slate-700 transition hover:border-[#134a8e] hover:text-[#134a8e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134a8e]/40 ${className}`}
+            className={`cursor-pointer flex h-11 items-center justify-center gap-1 rounded-md border border-[#d5d5d5] bg-white px-4 text-sm font-semibold text-slate-700 transition hover:border-[#134a8e] hover:text-[#134a8e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134a8e]/40 ${className}`}
         >
             <ChevronLeft />
             Back
@@ -168,7 +168,7 @@ function ContinueButton({
             type="button"
             onClick={onClick}
             disabled={disabled}
-            className={`h-11 whitespace-nowrap rounded-md bg-[#134a8e] px-6 text-sm font-semibold text-white transition hover:bg-[#0f3b72] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134a8e]/40 focus-visible:ring-offset-2 active:scale-95 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:active:scale-100 ${className}`}
+            className={` cursor-pointer h-11 whitespace-nowrap rounded-md bg-[#134a8e] px-6 text-sm font-semibold text-white transition hover:bg-[#0f3b72] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134a8e]/40 focus-visible:ring-offset-2 active:scale-95 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:active:scale-100 ${className}`}
         >
             {label}
         </button>
@@ -204,7 +204,7 @@ function Stepper({ step, onSelect }) {
                                 aria-current={
                                     isCurrent ? "step" : undefined
                                 }
-                                className="flex shrink-0 items-center gap-2 disabled:cursor-default"
+                                className="cursor-pointer flex shrink-0 items-center gap-2 disabled:cursor-default"
                             >
                                 <span
                                     className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold transition ${isDone
@@ -218,7 +218,7 @@ function Stepper({ step, onSelect }) {
                                 </span>
 
                                 <span
-                                    className={`whitespace-nowrap text-sm font-semibold ${i <= step
+                                    className={`cursor-pointer whitespace-nowrap text-sm font-semibold ${i <= step
                                             ? "text-slate-900"
                                             : "text-slate-400"
                                         }`}
