@@ -68,3 +68,26 @@ export const createBooking = async (bookingData, token) => {
 
   return response.data;
 };
+
+
+export const cancelCustomerBooking = async (
+  appointmentId,
+  reason,
+  token
+) => {
+  const response = await axiosInstance.delete(
+    `/customer/booking/${encodeURIComponent(appointmentId)}/cancel`,
+    {
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      data: {
+        reason,
+      },
+    }
+  );
+
+  return response.data;
+};

@@ -1,9 +1,13 @@
+
 "use client";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
+
 import LoginModal from "@/components/common/LoginModal";
 import useCustomerBookings from "@/hook/useCustomerBookings";
+import { cancelCustomerBooking } from "@/services/businessDetails";
 
 /* ---------------------------------- Data ---------------------------------- */
 
@@ -57,13 +61,16 @@ const formatDate = (date, options) => {
 const formatTime = (time) => {
   if (!time) return "";
 
-  // API already returns values such as "12:00 PM".
-  if (/AM|PM/i.test(time)) return time;
+  const value = String(time).trim();
 
-  const [hours, minutes] = time.split(":").map(Number);
+  if (/AM|PM/i.test(value)) {
+    return value;
+  }
+
+  const [hours, minutes] = value.split(":").map(Number);
 
   if (Number.isNaN(hours) || Number.isNaN(minutes)) {
-    return time;
+    return value;
   }
 
   const period = hours >= 12 ? "PM" : "AM";
@@ -79,20 +86,15 @@ const normalizeBooking = (booking, selectedTab) => ({
   id: booking.appointment_number || booking.appointment_id,
   appointmentId: booking.appointment_id,
 
-  business:
-    booking.business?.business_name || "Business",
+  business: booking.business?.business_name || "Business",
 
-  service:
-    booking.service?.service_name || "Service",
+  service: booking.service?.service_name || "Service",
 
-  serviceImage:
-    booking.service?.service_image || "",
+  serviceImage: booking.service?.service_image || "",
 
-  provider:
-    booking.staff?.staff_name || "Not assigned",
+  provider: booking.staff?.staff_name || "Not assigned",
 
-  providerImage:
-    booking.staff?.staff_image || "",
+  providerImage: booking.staff?.staff_image || "",
 
   date: booking.appointment_date,
 
@@ -121,7 +123,11 @@ const normalizeBooking = (booking, selectedTab) => ({
 
 /* ---------------------------------- Icons --------------------------------- */
 
-function Svg({ children, className = "h-4 w-4", strokeWidth = 1.8 }) {
+function Svg({
+  children,
+  className = "h-4 w-4",
+  strokeWidth = 1.8,
+}) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -166,18 +172,29 @@ const CalendarIcon = ({ className = "h-10 w-10" }) => (
   </Svg>
 );
 
+const TrashIcon = () => (
+  <Svg className="h-4 w-4">
+    <path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14M10 11v5m4-5v5" />
+  </Svg>
+);
+
+const CheckIcon = () => (
+  <Svg className="h-5 w-5" strokeWidth={2.2}>
+    <path d="m5 12 4 4L19 6" />
+  </Svg>
+);
+
 /* ------------------------------- Booking card ------------------------------ */
 
 const outlineBtn =
   "flex h-9 flex-1 items-center justify-center rounded-md border px-4 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134a8e]/40 sm:flex-none";
 
-function BookingCard({ booking }) {
+function BookingCard({ booking, onCancel }) {
   const b = booking;
   const s = statusStyle[b.status] || statusStyle.upcoming;
 
   return (
     <article className="flex flex-col rounded-md border border-[#DAE2EC] bg-white transition hover:shadow-[0_12px_28px_-16px_rgba(19,74,142,0.35)]">
-
       {/* Top bar */}
       <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-2.5">
         <span
@@ -268,25 +285,22 @@ function BookingCard({ booking }) {
 
       {/* Actions */}
       <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-4 py-3">
-
         {b.status === "upcoming" && (
-          <div className="flex w-full gap-2 sm:w-auto">
-
-            {b.canReschedule && (
-              <Link
-                href={`/booking?reschedule=${b.appointmentId}`}
-                className={`${outlineBtn} border-[#134a8e] text-[#134a8e] hover:bg-[#e8eef9]`}
+          <div className="flex w-full items-center gap-2 sm:w-auto">
+            {b.canCancel ? (
+              <button
+                type="button"
+                onClick={() => onCancel(b)}
+                className={`${outlineBtn} w-full border-rose-200 text-rose-600 hover:border-rose-300 hover:bg-rose-50 sm:w-auto`}
               >
-                Reschedule
-              </Link>
+                <TrashIcon />
+                <span className="ml-2">Cancel booking</span>
+              </button>
+            ) : (
+              <p className="text-xs text-slate-500">
+                Cancellation is not available for this booking.
+              </p>
             )}
-
-            {b.canCancel && (
-              <span className="flex h-9 items-center rounded-md border border-slate-200 px-4 text-xs text-slate-500">
-                Cancellation available
-              </span>
-            )}
-
           </div>
         )}
 
@@ -324,7 +338,6 @@ function LoginRequired({ onLogin, onHome }) {
   return (
     <main className="flex min-h-[65vh] items-center justify-center bg-[#f6f8fc] px-4 py-12">
       <div className="w-full max-w-md rounded-xl border border-[#DAE2EC] bg-white px-6 py-10 text-center shadow-sm sm:px-10">
-
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#e8eef9] text-[#134a8e]">
           <CalendarIcon className="h-8 w-8" />
         </div>
@@ -341,7 +354,7 @@ function LoginRequired({ onLogin, onHome }) {
         <button
           type="button"
           onClick={onLogin}
-          className="cursor-pointer mt-7 flex h-12 w-full items-center justify-center rounded-md bg-[#134a8e] px-6 text-sm font-semibold text-white transition hover:bg-[#0f3b72] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134a8e]/40 focus-visible:ring-offset-2"
+          className="mt-7 flex h-12 w-full items-center justify-center rounded-md bg-[#134a8e] px-6 text-sm font-semibold text-white transition hover:bg-[#0f3b72] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134a8e]/40 focus-visible:ring-offset-2"
         >
           Login / Sign up
         </button>
@@ -349,12 +362,210 @@ function LoginRequired({ onLogin, onHome }) {
         <button
           type="button"
           onClick={onHome}
-          className="cursor-pointer mt-4 text-sm font-semibold text-slate-500 transition hover:text-[#134a8e]"
+          className="mt-4 text-sm font-semibold text-slate-500 transition hover:text-[#134a8e]"
         >
           Explore services
         </button>
       </div>
     </main>
+  );
+}
+
+/* ------------------------- Cancellation confirmation ----------------------- */
+
+function CancelBookingModal({
+  booking,
+  reason,
+  setReason,
+  error,
+  loading,
+  onClose,
+  onConfirm,
+}) {
+  if (!booking) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-[90] flex items-center justify-center overflow-y-auto bg-slate-950/50 px-4 py-6 backdrop-blur-[3px]"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget && !loading) {
+          onClose();
+        }
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="cancel-booking-title"
+        className="my-auto w-full max-w-md overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl"
+      >
+        {/* Header */}
+        <div className="flex items-start justify-between border-b border-slate-100 px-5 py-4 sm:px-6">
+          <div>
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-rose-50 text-rose-600">
+              <TrashIcon />
+            </div>
+
+            <h2
+              id="cancel-booking-title"
+              className="mt-3 text-lg font-bold text-slate-900"
+            >
+              Cancel your booking?
+            </h2>
+
+            <p className="mt-1 text-sm leading-5 text-slate-500">
+              Are you sure you want to cancel this appointment?
+              This action cannot be undone.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={loading}
+            aria-label="Close dialog"
+            className="rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-40"
+          >
+            ✕
+          </button>
+        </div>
+
+        {/* Content */}
+        <div className="px-5 py-4 sm:px-6">
+          {/* Appointment details */}
+          <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Appointment details
+            </p>
+
+            <p className="mt-2 font-bold text-slate-900">
+              {booking.business}
+            </p>
+
+            <p className="mt-1 text-sm text-slate-600">
+              {booking.service}
+            </p>
+
+            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs text-slate-500">
+              <span className="flex items-center gap-1.5">
+                <ClockIcon />
+                {formatDate(booking.date, {
+                  day: "numeric",
+                  month: "short",
+                  year: "numeric",
+                })}
+                {booking.startTime
+                  ? ` · ${formatTime(booking.startTime)}`
+                  : ""}
+              </span>
+
+              <span className="font-semibold text-slate-700">
+                ID: {booking.id}
+              </span>
+            </div>
+          </div>
+
+          {/* Reason */}
+          <div className="mt-5">
+            <label
+              htmlFor="cancel-reason"
+              className="mb-2 block text-sm font-semibold text-slate-800"
+            >
+              Reason for cancellation
+              <span className="ml-1 text-rose-500">*</span>
+            </label>
+
+            <textarea
+              id="cancel-reason"
+              rows={3}
+              value={reason}
+              onChange={(event) => setReason(event.target.value)}
+              disabled={loading}
+              maxLength={500}
+              placeholder="Please tell us why you are cancelling..."
+              className="w-full resize-none rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#134a8e] focus:ring-2 focus:ring-[#134a8e]/15 disabled:bg-slate-50"
+            />
+
+            <p className="mt-1 text-right text-xs text-slate-400">
+              {reason.length}/500
+            </p>
+
+            {error && (
+              <p
+                role="alert"
+                className="mt-2 rounded-md bg-rose-50 px-3 py-2 text-sm text-rose-600"
+              >
+                {error}
+              </p>
+            )}
+          </div>
+
+          {/* Footer actions */}
+          <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={loading}
+              className="h-11 rounded-md border border-slate-200 px-5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+            >
+              Keep booking
+            </button>
+
+            <button
+              type="button"
+              onClick={onConfirm}
+              disabled={loading || !reason.trim()}
+              className="flex h-11 items-center justify-center gap-2 rounded-md bg-rose-600 px-5 text-sm font-semibold text-white transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {loading ? (
+                <>
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                  Cancelling...
+                </>
+              ) : (
+                "Confirm cancellation"
+              )}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------------------- Success notification ------------------------- */
+
+function CancelSuccessNotification({ message, onClose }) {
+  if (!message) return null;
+
+  return (
+    <div
+      role="status"
+      className="fixed right-4 top-5 z-[100] flex w-[calc(100%-2rem)] max-w-sm items-start gap-3 rounded-lg border border-emerald-200 bg-white p-4 shadow-xl sm:right-6"
+    >
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+        <CheckIcon />
+      </span>
+
+      <div className="min-w-0 flex-1">
+        <p className="font-semibold text-slate-900">
+          Booking cancelled
+        </p>
+
+        <p className="mt-1 text-sm text-slate-500">
+          {message}
+        </p>
+      </div>
+
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Close notification"
+        className="text-slate-400 hover:text-slate-700"
+      >
+        ✕
+      </button>
+    </div>
   );
 }
 
@@ -370,6 +581,13 @@ export default function BookingsPage() {
 
   // Booking tab
   const [tab, setTab] = useState("upcoming");
+
+  // Cancellation state
+  const [selectedBooking, setSelectedBooking] = useState(null);
+  const [cancelReason, setCancelReason] = useState("");
+  const [cancelError, setCancelError] = useState("");
+  const [cancelLoading, setCancelLoading] = useState(false);
+  const [cancelSuccess, setCancelSuccess] = useState("");
 
   // API hook
   const {
@@ -409,7 +627,6 @@ export default function BookingsPage() {
   };
 
   const handleLoginClose = () => {
-    // Closing the popup keeps the login-required screen visible.
     setIsLoginOpen(false);
   };
 
@@ -445,6 +662,86 @@ export default function BookingsPage() {
       setIsLoginOpen(false);
     }
   }, [error]);
+
+  /* --------------------------- Open cancellation -------------------------- */
+
+  const openCancelModal = (booking) => {
+    setSelectedBooking(booking);
+    setCancelReason("");
+    setCancelError("");
+  };
+
+  /* ---------------------------- Close cancellation ------------------------ */
+
+  const closeCancelModal = () => {
+    if (cancelLoading) return;
+
+    setSelectedBooking(null);
+    setCancelReason("");
+    setCancelError("");
+  };
+
+  /* ---------------------------- Cancel booking ---------------------------- */
+
+  const handleCancelBooking = async () => {
+    if (!selectedBooking || cancelLoading) return;
+
+    const reason = cancelReason.trim();
+
+    if (!reason) {
+      setCancelError("Please enter a reason for cancelling your booking.");
+      return;
+    }
+
+    const token = localStorage.getItem("access_token");
+
+    if (!token) {
+      setCancelError("Your session has expired. Please log in again.");
+      return;
+    }
+
+    setCancelLoading(true);
+    setCancelError("");
+
+    try {
+      const response = await cancelCustomerBooking(
+        selectedBooking.appointmentId,
+        reason,
+        token
+      );
+
+      if (
+        response?.status !== "cancelled" ||
+        response?.appointment_id !== selectedBooking.appointmentId
+      ) {
+        throw new Error(
+          response?.message || "Unable to cancel this booking."
+        );
+      }
+
+      // Close popup and clear its values after successful cancellation.
+      setSelectedBooking(null);
+      setCancelReason("");
+      setCancelError("");
+
+      // Show success notification.
+      setCancelSuccess(
+        response.message || "Appointment cancelled successfully."
+      );
+
+      // Refresh booking list and tab counts.
+      await refreshBookings();
+    } catch (error) {
+      setCancelError(
+        error.response?.data?.detail ||
+          error.response?.data?.message ||
+          error.message ||
+          "Unable to cancel your booking. Please try again."
+      );
+    } finally {
+      setCancelLoading(false);
+    }
+  };
 
   /* ------------------------------ Empty messages --------------------------- */
 
@@ -497,7 +794,6 @@ export default function BookingsPage() {
   return (
     <main className="w-full bg-[#f6f8fc] pb-12">
       <div className="mx-auto w-full max-w-[1628px] px-4 pt-5 sm:px-6 sm:pt-8 lg:px-20">
-
         {/* Heading */}
         <div className="flex items-end justify-between gap-4">
           <div>
@@ -534,7 +830,7 @@ export default function BookingsPage() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => handleTabChange(t.key)}
-                className={`cursor-pointer flex h-10 items-center justify-center gap-1.5 rounded-[5px] px-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134a8e]/40 ${
+                className={`flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-[5px] px-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134a8e]/40 ${
                   active
                     ? "bg-[#134a8e] text-white"
                     : "text-slate-600 hover:bg-[#f3f7fd]"
@@ -543,7 +839,7 @@ export default function BookingsPage() {
                 {t.label}
 
                 <span
-                  className={`cursor-pointer min-w-5 rounded-full px-1.5 text-[11px] font-bold leading-5 ${
+                  className={`min-w-5 rounded-full px-1.5 text-[11px] font-bold leading-5 ${
                     active
                       ? "bg-white/20 text-white"
                       : "bg-slate-100 text-slate-500"
@@ -558,7 +854,6 @@ export default function BookingsPage() {
 
         {/* Booking list */}
         <div role="tabpanel" className="mt-5">
-
           {/* Loading */}
           {loading && (
             <div className="flex min-h-[250px] items-center justify-center">
@@ -576,7 +871,7 @@ export default function BookingsPage() {
               <button
                 type="button"
                 onClick={refreshBookings}
-                className="cursor-pointer mt-4 h-10 rounded-md bg-[#134a8e] px-5 text-sm font-semibold text-white hover:bg-[#0f3b72]"
+                className="mt-4 h-10 cursor-pointer rounded-md bg-[#134a8e] px-5 text-sm font-semibold text-white hover:bg-[#0f3b72]"
               >
                 Try again
               </button>
@@ -586,10 +881,11 @@ export default function BookingsPage() {
           {/* Booking cards */}
           {!loading && !error && bookings.length > 0 && (
             <div className="grid gap-4 lg:grid-cols-2">
-              {bookings.map((b) => (
+              {bookings.map((booking) => (
                 <BookingCard
-                  key={b.appointmentId}
-                  booking={b}
+                  key={booking.appointmentId}
+                  booking={booking}
+                  onCancel={openCancelModal}
                 />
               ))}
             </div>
@@ -598,7 +894,6 @@ export default function BookingsPage() {
           {/* Empty state */}
           {!loading && !error && bookings.length === 0 && (
             <div className="flex flex-col items-center rounded-md border border-dashed border-[#c9d6ea] bg-white px-6 py-14 text-center">
-
               <span className="flex h-16 w-16 items-center justify-center rounded-md bg-[#e8eef9] text-[#134a8e]">
                 <CalendarIcon />
               </span>
@@ -636,7 +931,7 @@ export default function BookingsPage() {
                   type="button"
                   disabled={!pagination.has_previous}
                   onClick={() => setPage(page - 1)}
-                  className="cursor-pointer h-9 rounded-md border border-[#DAE2EC] bg-white px-4 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="h-9 cursor-pointer rounded-md border border-[#DAE2EC] bg-white px-4 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Previous
                 </button>
@@ -645,7 +940,7 @@ export default function BookingsPage() {
                   type="button"
                   disabled={!pagination.has_next}
                   onClick={() => setPage(page + 1)}
-                  className="cursor-pointer h-9 rounded-md border border-[#DAE2EC] bg-white px-4 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="h-9 cursor-pointer rounded-md border border-[#DAE2EC] bg-white px-4 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Next
                 </button>
@@ -653,6 +948,33 @@ export default function BookingsPage() {
             </div>
           )}
       </div>
+
+      {/* Cancellation modal */}
+      <CancelBookingModal
+        booking={selectedBooking}
+        reason={cancelReason}
+        setReason={(value) => {
+          setCancelReason(value);
+          setCancelError("");
+        }}
+        error={cancelError}
+        loading={cancelLoading}
+        onClose={closeCancelModal}
+        onConfirm={handleCancelBooking}
+      />
+
+      {/* Success notification */}
+      <CancelSuccessNotification
+        message={cancelSuccess}
+        onClose={() => setCancelSuccess("")}
+      />
+
+      {/* Login modal */}
+      <LoginModal
+        open={isLoginOpen}
+        onClose={handleLoginClose}
+        onSuccess={handleLoginSuccess}
+      />
     </main>
   );
 }
