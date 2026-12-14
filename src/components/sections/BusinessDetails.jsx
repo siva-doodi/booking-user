@@ -1,22 +1,34 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  BookingSummary,
-  BookingMobileGallery,
-  BookingGallerySide,
-  Lightbox,
-  Service,
-  Provider,
-  DateTime,
-  OurDetails,
-  Review,
-  LoginModal,
-  BookingReceipt,
-} from "..";
-import { Photo, StarIcon, CheckIcon, ChevronLeft } from "../booking/BookingUI"
+
+// Components needed immediately on the booking page.
+import BookingSummary from "../booking/BookingSummary";
+import { Photo, StarIcon, CheckIcon, ChevronLeft } from "../booking/BookingUI";
 import useBookingPage from "@/hook/useBookingPage";
+
+// Booking steps are split into separate JavaScript chunks.
+// Only the currently rendered step is loaded.
+const Service = dynamic(() => import("../booking/Service"));
+const Provider = dynamic(() => import("../booking/Provider"));
+const DateTime = dynamic(() => import("../booking/DateTime"));
+const OurDetails = dynamic(() => import("../booking/OurDetails"));
+const Review = dynamic(() => import("../booking/Review"));
+
+// Gallery components are used in the initial page layout.
+const BookingMobileGallery = dynamic(
+  () => import("../booking/BookingMobileGallery")
+);
+const BookingGallerySide = dynamic(
+  () => import("../booking/BookingGallerySide")
+);
+
+// These are loaded only when their corresponding UI is opened.
+const Lightbox = dynamic(() => import("../booking/Lightbox"));
+const LoginModal = dynamic(() => import("../common/LoginModal"));
+const BookingReceipt = dynamic(() => import("../booking/BookingReceipt"));
 
 const steps = ["Service", "Provider", "Date & time", "Your details", "Review"];
 
@@ -514,15 +526,23 @@ export default function BookingPageDetails({ branchId, initialData, onConfirmBoo
       )}
 
       {/* Booking success receipt popup */}
-      <BookingReceipt
-        open={receiptOpen}
-        onClose={() => setReceiptOpen(false)}
-        result={bookingResult}
-        money={money}
-      />
+      {receiptOpen && (
+        <BookingReceipt
+          open={receiptOpen}
+          onClose={() => setReceiptOpen(false)}
+          result={bookingResult}
+          money={money}
+        />
+      )}
 
       {/* Login modal */}
-      <LoginModal open={isLoginOpen} onClose={closeLogin} onSuccess={handleLoginSuccess} />
+      {isLoginOpen && (
+        <LoginModal
+          open={isLoginOpen}
+          onClose={closeLogin}
+          onSuccess={handleLoginSuccess}
+        />
+      )}
     </main>
   );
 }

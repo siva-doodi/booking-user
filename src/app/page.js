@@ -1,11 +1,11 @@
-
-import { Category, OfferCards, HomeCards } from "@/components";
+import { OfferCards, Category } from "@/components";
 import { getHomeSummary } from "@/services/homeService";
+import LazyHomeCards from "@/components/common/LazyLoad";
 
 export default async function Home() {
   const {
-    nearbyBusinesses,
-    popularBusinesses,
+    nearbyBusinesses = [],
+    popularBusinesses = [],
   } = await getHomeSummary();
 
   return (
@@ -15,7 +15,7 @@ export default async function Home() {
       <Category />
 
       {/* Nearby Businesses */}
-      <HomeCards
+      <LazyHomeCards
         title="Nearby You"
         button="View All"
         buttonLink="/explore?type=nearby"
@@ -23,7 +23,7 @@ export default async function Home() {
       />
 
       {/* Popular Businesses */}
-      <HomeCards
+      <LazyHomeCards
         title="Popular"
         button="View All"
         buttonLink="/explore?type=popular"

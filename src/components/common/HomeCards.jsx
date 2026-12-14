@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 
 function StarIcon() {
   return (
@@ -54,6 +55,8 @@ function ServiceItem({ item }) {
   return (
     <article className="flex h-full flex-col rounded-md border border-white bg-white p-1.5 shadow-[0_2px_10px_-2px_rgba(19,74,142,0.18)] transition duration-300 sm:p-2 sm:hover:-translate-y-1 sm:hover:shadow-[0_14px_28px_-14px_rgba(19,74,142,0.4)] motion-reduce:transition-none motion-reduce:sm:hover:translate-y-0">
       {/* Image */}
+
+      {/* Image */}
       <div className="group relative aspect-square overflow-hidden rounded-sm bg-gradient-to-br from-[#e6edf9] to-[#cfdcf3] sm:aspect-[4/3]">
         {image ? (
           <Link
@@ -62,19 +65,22 @@ function ServiceItem({ item }) {
             aria-hidden="true"
             className="block h-full w-full"
           >
-            <img
+            <Image
               src={image}
-              alt={business_name}
+              alt={business_name || "Business"}
+              fill
+              sizes="(max-width: 479px) 44vw, (max-width: 639px) 34vw, (max-width: 1023px) 33vw, 25vw"
               loading="lazy"
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
+              className="object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
             />
           </Link>
         ) : (
-          <div className="flex h-full  w-full items-center justify-center text-sm font-medium text-[#134a8e]">
+          <div className="flex h-full w-full items-center justify-center text-sm font-medium text-[#134a8e]">
             {business_name}
           </div>
         )}
       </div>
+
 
       {/* Business Details */}
       <div className="flex flex-1 flex-col px-1 pb-0.5 pt-2.5">
@@ -89,7 +95,7 @@ function ServiceItem({ item }) {
 
         <p className="mt-1 line-clamp-1 text-[12px] text-slate-500">
           {category_name}
-          
+
         </p>
 
         {/* Rating and distance */}
