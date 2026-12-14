@@ -1,58 +1,54 @@
-
 "use client";
+
+import { ClockIcon } from "../booking/BookingUI";
 
 export default function Service({ services = [], selected, onSelect }) {
   if (!services.length) {
     return (
-      <p className="rounded-md bg-slate-50 p-4 text-sm text-slate-500">
+      <p className="rounded-lg bg-slate-50 p-4 text-sm text-slate-500">
         No services available.
       </p>
     );
   }
 
   return (
-    <div role="radiogroup" aria-label="Service" className="space-y-3">
+    <div role="radiogroup" aria-label="Service" className="grid gap-3 md:grid-cols-2">
       {services.map((service) => {
-        const active = selected?.service_id === service.service_id;
+        const isSelected = selected?.service_id === service.service_id;
 
         return (
           <button
             key={service.service_id}
             type="button"
             role="radio"
-            aria-checked={active}
+            aria-checked={isSelected}
             onClick={() => onSelect(service)}
-            className={`flex w-full items-center gap-3 rounded-md border p-4 text-left transition ${
-              active
-                ? "border-[#134a8e] bg-[#f3f7fd] ring-1 ring-[#134a8e]"
-                : "border-[#d5d5d5] bg-white hover:border-[#134a8e]"
+            className={`flex w-full flex-col rounded-xl border p-4 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+              isSelected
+                ? "border-blue-700 bg-blue-50 ring-1 ring-blue-700"
+                : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
             }`}
           >
-            <div className="min-w-0 flex-1">
-              <p className="font-bold text-slate-900">
-                {service.service_name}
-              </p>
+            <p className="text-[15px] font-semibold leading-snug text-slate-900">
+              {service.service_name}
+            </p>
 
-              <p className="mt-0.5 text-[13px] text-slate-500">
-                {service.description}
-              </p>
+            <p className="mt-1 line-clamp-2 text-[13px] leading-snug text-slate-500">
+              {service.description || "Professional service"}
+            </p>
 
-              <p className="mt-1 text-xs text-slate-500">
-                ◷ {service.duration_minutes} min
-              </p>
+            <div className="mt-3 flex items-center justify-between">
+              <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-500">
+                <ClockIcon /> {service.duration_minutes} min
+              </span>
+              <span
+                className={`text-lg font-bold ${
+                  isSelected ? "text-blue-800" : "text-slate-900"
+                }`}
+              >
+                ₹{Number(service.price || 0).toLocaleString("en-IN")}
+              </span>
             </div>
-
-            <span className="text-base font-bold">
-              ₹{Number(service.price).toLocaleString("en-IN")}
-            </span>
-
-            <span className={`flex h-5 w-5 items-center justify-center rounded-full border-2 ${
-              active
-                ? "border-[#134a8e] bg-[#134a8e] text-white"
-                : "border-slate-300"
-            }`}>
-              {active && "✓"}
-            </span>
           </button>
         );
       })}

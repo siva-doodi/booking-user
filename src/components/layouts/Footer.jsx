@@ -99,7 +99,7 @@ export default function Footer() {
       <div className="pointer-events-none absolute -right-24 -top-32 h-80 w-80 rounded-full bg-white/10 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-32 left-1/4 h-64 w-64 rounded-full bg-[#5485d1]/20 blur-3xl" />
 
-      <div className="relative mx-auto w-full max-w-[1628px] px-6 pb-6 pt-10 sm:pt-14 lg:px-20">
+      <div className="relative mx-auto w-full max-w-[1628px] px-6 pb-6 pt-10 sm:pt-14 lg:px-10">
         <div className="grid grid-cols-2 gap-x-6 gap-y-9 sm:grid-cols-3 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1fr] lg:gap-x-10">
           {/* Brand */}
           <div className="col-span-2 sm:col-span-3 lg:col-span-1">

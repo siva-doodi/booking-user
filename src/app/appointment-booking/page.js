@@ -1,10 +1,24 @@
 "use client";
-
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-
 /* ---------------------------------- Data ---------------------------------- */
-
+function CalendarIcon({ className = "h-4 w-4" }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M16 3v4M8 3v4M3 10h18" />
+    </svg>
+  );
+}
 const business = {
   name: "Glow & Co. Salon",
   area: "Banjara Hills, Hyderabad",
@@ -12,21 +26,21 @@ const business = {
   reviews: 913,
   // Add as many photos as you like. First one is the big hero image on desktop.
   gallery: [
-    "https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=1800&q=90",
-    "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=1800&q=90",
-    "https://images.unsplash.com/photo-1562322140-8baeececf3df?auto=format&fit=crop&w=1800&q=90",
-    "https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?auto=format&fit=crop&w=1800&q=90",
-    "https://images.unsplash.com/photo-1600948836101-f9ffda59d250?auto=format&fit=crop&w=1800&q=90",
+   
     "https://images.unsplash.com/photo-1519823551278-64ac92734fb1?auto=format&fit=crop&w=1800&q=90",
+    "https://images.unsplash.com/photo-1562322140-8baeececf3df?auto=format&fit=crop&w=1800&q=90",
+    "https://images.unsplash.com/photo-1600948836101-f9ffda59d250?auto=format&fit=crop&w=1800&q=90",
+    "https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?auto=format&fit=crop&w=1800&q=90",
+    "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=1800&q=90",
   ],
 };
-
+// Services no longer need images.
 const services = [
-  { id: "haircut", name: "Haircut", desc: "Wash, cut and styling", duration: 30, price: 299, image: "https://images.unsplash.com/photo-1562322140-8baeececf3df?auto=format&fit=crop&w=900&q=88" },
-  { id: "beard", name: "Beard trim", desc: "Shape, trim and finish", duration: 20, price: 149, image: "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=900&q=88" },
-  { id: "spa", name: "Hair spa", desc: "Deep conditioning and massage", duration: 60, price: 799, image: "https://images.unsplash.com/photo-1519823551278-64ac92734fb1?auto=format&fit=crop&w=900&q=88" },
-  { id: "facial", name: "Facial", desc: "Cleanse, scrub and glow mask", duration: 60, price: 999, image: "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=900&q=88" },
-  { id: "colour", name: "Hair colour", desc: "Global colour with ammonia-free dye", duration: 90, price: 1499, image: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=900&q=88" },
+  { id: "haircut", name: "Haircut", desc: "Wash, cut and styling", duration: 30, price: 299 },
+  { id: "beard", name: "Beard trim", desc: "Shape, trim and finish", duration: 20, price: 149 },
+  { id: "spa", name: "Hair spa", desc: "Deep conditioning and massage", duration: 60, price: 799 },
+  { id: "facial", name: "Facial", desc: "Cleanse, scrub and glow mask", duration: 60, price: 999 },
+  { id: "colour", name: "Hair colour", desc: "Global colour with ammonia-free dye", duration: 90, price: 1499 },
 ];
 
 const providers = [
@@ -134,15 +148,6 @@ const CloseIcon = ({ className = "h-5 w-5" }) => (
   </Svg>
 );
 
-const GridIcon = ({ className = "h-4 w-4" }) => (
-  <Svg className={className}>
-    <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />
-    <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" />
-    <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" />
-    <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" />
-  </Svg>
-);
-
 const UsersIcon = () => (
   <Svg className="h-5 w-5">
     <circle cx="9" cy="8" r="3.5" />
@@ -246,9 +251,8 @@ function BannerSlider({ images, name, onOpen, viewerOpen }) {
                 type="button"
                 aria-label={`Show photo ${i + 1}`}
                 onClick={() => scrollToSlide(i)}
-                className={`h-1.5 rounded-full transition-all ${
-                  i === index ? "w-5 bg-white" : "w-1.5 bg-white/60"
-                }`}
+                className={`h-1.5 rounded-full transition-all ${i === index ? "w-5 bg-white" : "w-1.5 bg-white/60"
+                  }`}
               />
             ))}
           </div>
@@ -274,7 +278,6 @@ function GallerySide({ images, name, service, onOpen }) {
 
   return (
     <aside className="hidden overflow-hidden rounded-xl border border-[#DAE2EC] bg-white p-3.5 shadow-[0_10px_30px_-22px_rgba(15,35,75,0.35)] xl:sticky xl:top-24 xl:col-start-1 xl:row-span-2 xl:row-start-1 xl:block">
-
       {/* Main Gallery Image */}
       <button
         type="button"
@@ -308,21 +311,13 @@ function GallerySide({ images, name, service, onOpen }) {
                     setActive(i);
                   }
                 }}
-                aria-label={
-                  isLast
-                    ? `View all ${images.length} photos`
-                    : `Show photo ${i + 1}`
-                }
-                className={`relative aspect-[4/3] cursor-pointer overflow-hidden rounded-md transition ${
-                  i === active && !isLast
-                    ? "ring-2 ring-[#134a8e] ring-offset-1"
-                    : "opacity-90 hover:opacity-100"
-                }`}
+                aria-label={isLast ? `View all ${images.length} photos` : `Show photo ${i + 1}`}
+                className={`relative aspect-[4/3] cursor-pointer overflow-hidden rounded-md transition ${i === active && !isLast
+                  ? "ring-2 ring-[#134a8e] ring-offset-1"
+                  : "opacity-90 hover:opacity-100"
+                  }`}
               >
-                <Photo
-                  src={src}
-                  className="h-full w-full"
-                />
+                <Photo src={src} className="h-full w-full" />
 
                 {isLast && (
                   <span className="absolute inset-0 flex items-center justify-center bg-[#102d55]/55 text-sm font-bold text-white">
@@ -337,13 +332,11 @@ function GallerySide({ images, name, service, onOpen }) {
 
       {/* Service Information Card */}
       <div className="mt-3 overflow-hidden rounded-lg border border-[#DAE2EC] bg-[#f3f7fd]">
-
         {/* Selected Service */}
         <div className="p-3.5">
           {service ? (
             <>
               <div className="flex items-start gap-3">
-
                 {/* Service Icon */}
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#DAE2EC] bg-white text-[#134a8e]">
                   <Svg className="h-6 w-6">
@@ -356,13 +349,8 @@ function GallerySide({ images, name, service, onOpen }) {
 
                 {/* Service Details */}
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-bold leading-tight text-slate-900">
-                    {service.name}
-                  </p>
-
-                  <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                    {service.desc}
-                  </p>
+                  <p className="text-sm font-bold leading-tight text-slate-900">{service.name}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600">{service.desc}</p>
                 </div>
               </div>
 
@@ -373,16 +361,12 @@ function GallerySide({ images, name, service, onOpen }) {
                   {service.duration} mins
                 </span>
 
-                <span className="font-bold text-slate-900">
-                  {money(service.price)}
-                </span>
+                <span className="font-bold text-slate-900">{money(service.price)}</span>
               </div>
             </>
           ) : (
             <div>
-              <p className="text-sm font-bold text-slate-900">
-                Choose your service
-              </p>
+              <p className="text-sm font-bold text-slate-900">Choose your service</p>
               <p className="mt-1 text-xs leading-relaxed text-slate-600">
                 Select a service to view its details and what's included.
               </p>
@@ -392,16 +376,11 @@ function GallerySide({ images, name, service, onOpen }) {
 
         {/* What's Included */}
         <div className="border-t border-[#DAE2EC] bg-white/70 p-3.5">
-          <h3 className="mb-2.5 text-sm font-bold text-slate-900">
-            What's Included?
-          </h3>
+          <h3 className="mb-2.5 text-sm font-bold text-slate-900">What's Included?</h3>
 
           <ul className="space-y-2.5">
             {includedItems.map((item) => (
-              <li
-                key={item}
-                className="flex items-start gap-2 text-xs leading-relaxed text-slate-700"
-              >
+              <li key={item} className="flex items-start gap-2 text-xs leading-relaxed text-slate-700">
                 <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center text-[#134a8e]">
                   <CheckIcon className="h-3.5 w-3.5" />
                 </span>
@@ -412,7 +391,6 @@ function GallerySide({ images, name, service, onOpen }) {
           </ul>
         </div>
       </div>
-
     </aside>
   );
 }
@@ -525,9 +503,8 @@ function Lightbox({ images, index, onClose, onChange, name }) {
             onClick={() => onChange(i)}
             aria-label={`Show photo ${i + 1}`}
             aria-current={i === index}
-            className={`h-14 w-20 shrink-0 cursor-pointer overflow-hidden rounded-md transition sm:h-16 sm:w-24 ${
-              i === index ? "opacity-100 ring-2 ring-white" : "opacity-50 hover:opacity-80"
-            }`}
+            className={`h-14 w-20 shrink-0 cursor-pointer overflow-hidden rounded-md transition sm:h-16 sm:w-24 ${i === index ? "opacity-100 ring-2 ring-white" : "opacity-50 hover:opacity-80"
+              }`}
           >
             <Photo src={src} className="h-full w-full" />
           </button>
@@ -540,9 +517,8 @@ function Lightbox({ images, index, onClose, onChange, name }) {
 function RadioDot({ selected }) {
   return (
     <span
-      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 text-white transition ${
-        selected ? "border-[#134a8e] bg-[#134a8e]" : "border-slate-300 bg-white"
-      }`}
+      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 text-white transition ${selected ? "border-[#134a8e] bg-[#134a8e]" : "border-slate-300 bg-white"
+        }`}
     >
       {selected && <CheckIcon className="h-3 w-3" />}
     </span>
@@ -556,11 +532,10 @@ function OptionCard({ selected, onClick, children }) {
       role="radio"
       aria-checked={selected}
       onClick={onClick}
-      className={`group flex w-full cursor-pointer items-center gap-3 rounded-lg border p-3 text-left shadow-[0_2px_8px_-6px_rgba(15,35,75,0.25)] transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134a8e]/40 hover:-translate-y-[1px] hover:shadow-[0_8px_18px_-12px_rgba(15,35,75,0.35)] sm:gap-4 sm:p-3.5 ${
-        selected
-          ? "border-[#134a8e] bg-[#f3f7fd] ring-1 ring-[#134a8e]"
-          : "border-[#d5d5d5] bg-white hover:border-[#134a8e]/50"
-      }`}
+      className={`group flex w-full cursor-pointer items-center gap-3 rounded-lg border p-3 text-left shadow-[0_2px_8px_-6px_rgba(15,35,75,0.25)] transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134a8e]/40 hover:-translate-y-[1px] hover:shadow-[0_8px_18px_-12px_rgba(15,35,75,0.35)] sm:gap-4 sm:p-3.5 ${selected
+        ? "border-[#134a8e] bg-[#f3f7fd] ring-1 ring-[#134a8e]"
+        : "border-[#d5d5d5] bg-white hover:border-[#134a8e]/50"
+        }`}
     >
       {children}
       <RadioDot selected={selected} />
@@ -582,8 +557,7 @@ function Field({ label, error, optional, children }) {
 }
 
 const inputClass = (error) =>
-  `h-11 w-full rounded-md border bg-white px-3 text-base text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 ${
-    error ? "border-rose-400 focus:ring-rose-200" : "border-[#d5d5d5] focus:border-[#134a8e] focus:ring-[#134a8e]/30"
+  `h-11 w-full rounded-md border bg-white px-3 text-base text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 ${error ? "border-rose-400 focus:ring-rose-200" : "border-[#d5d5d5] focus:border-[#134a8e] focus:ring-[#134a8e]/30"
   }`;
 
 function SummaryRow({ label, value, muted }) {
@@ -597,6 +571,31 @@ function SummaryRow({ label, value, muted }) {
   );
 }
 
+/* Token chip used in the booking summary */
+function Token({ label, value, onRemove }) {
+  return (
+    <span
+      className={`inline-flex max-w-full items-center gap-1.5 rounded-full border border-[#134a8e]/25 bg-[#f3f7fd] py-1 text-xs font-semibold text-[#134a8e] ${onRemove ? "pl-3 pr-1.5" : "px-3"
+        }`}
+    >
+      <span className="truncate">
+        <span className="font-medium text-slate-500">{label}: </span>
+        {value}
+      </span>
+      {onRemove && (
+        <button
+          type="button"
+          onClick={onRemove}
+          aria-label={`Remove ${label}`}
+          className="flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-full transition hover:bg-[#134a8e]/10"
+        >
+          <CloseIcon className="h-3 w-3" />
+        </button>
+      )}
+    </span>
+  );
+}
+
 /* ---------------------------------- Page ---------------------------------- */
 
 export default function BookingPage() {
@@ -607,6 +606,7 @@ export default function BookingPage() {
   const [step, setStep] = useState(0);
   const [serviceId, setServiceId] = useState(null);
   const [providerId, setProviderId] = useState("any");
+  const [providerPicked, setProviderPicked] = useState(false);
   const [days, setDays] = useState([]);
   const [date, setDate] = useState(null); // Date object
   const [slot, setSlot] = useState(null);
@@ -685,6 +685,27 @@ export default function BookingPage() {
     if (errors[key]) setErrors((er) => ({ ...er, [key]: undefined }));
   };
 
+  // Token remove handlers (also send the user back if a later step would be incomplete)
+  const removeService = () => {
+    setServiceId(null);
+    if (step > 0) goTo(0);
+  };
+  const removeProvider = () => {
+    setProviderId("any");
+    setProviderPicked(false);
+    setSlot(null);
+    if (step > 2) goTo(2);
+  };
+  const removeDate = () => {
+    setDate(null);
+    setSlot(null);
+    if (step > 2) goTo(2);
+  };
+  const removeSlot = () => {
+    setSlot(null);
+    if (step > 2) goTo(2);
+  };
+
   const dateLong = date
     ? date.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
     : null;
@@ -711,7 +732,6 @@ export default function BookingPage() {
           </p>
 
           <div className="mt-6 flex items-center gap-3 rounded-md bg-[#f3f7fd] p-3 text-left">
-            <Photo src={service.image} alt={service.name} className="h-14 w-14 shrink-0 rounded-md" />
             <div className="min-w-0">
               <p className="truncate font-bold text-slate-900">{service.name}</p>
               <p className="truncate text-[13px] text-slate-500">{business.name}</p>
@@ -759,21 +779,18 @@ export default function BookingPage() {
   const renderStep = () => {
     if (step === 0) {
       return (
-        <div role="radiogroup" aria-label="Service" className="space-y-3">
+        <div role="radiogroup" aria-label="Service" className="grid gap-2.5 md:grid-cols-2">
           {services.map((s) => (
             <OptionCard key={s.id} selected={serviceId === s.id} onClick={() => setServiceId(s.id)}>
-              <Photo
-                src={s.image}
-                alt={s.name}
-                className="h-[82px] w-[92px] shrink-0 rounded-lg sm:h-[92px] sm:w-[116px] [&>img]:transition-transform [&>img]:duration-500 group-hover:[&>img]:scale-105"
-              />
               <div className="min-w-0 flex-1">
-                <p className="font-bold text-slate-900">{s.name}</p>
+                <div className="flex items-baseline justify-between gap-3">
+                  <p className="font-bold text-slate-900">{s.name}</p>
+                  <p className="shrink-0 text-base font-bold text-slate-900">{money(s.price)}</p>
+                </div>
                 <p className="mt-0.5 line-clamp-1 text-[13px] text-slate-500">{s.desc}</p>
-                <p className="mt-1 flex items-center gap-1 text-xs font-medium text-slate-500">
+                <p className="mt-1.5 flex items-center gap-1 text-xs font-medium text-slate-500">
                   <ClockIcon /> {s.duration} min
                 </p>
-                <p className="mt-1 text-base font-bold text-slate-900">{money(s.price)}</p>
               </div>
             </OptionCard>
           ))}
@@ -790,13 +807,13 @@ export default function BookingPage() {
               selected={providerId === p.id}
               onClick={() => {
                 setProviderId(p.id);
+                setProviderPicked(true);
                 setSlot(null);
               }}
             >
               <span
-                className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-md text-sm font-bold ${
-                  p.id === "any" ? "bg-[#e8eef9] text-[#134a8e]" : avatarTones[(i - 1) % avatarTones.length]
-                }`}
+                className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-md text-sm font-bold ${p.id === "any" ? "bg-[#e8eef9] text-[#134a8e]" : avatarTones[(i - 1) % avatarTones.length]
+                  }`}
               >
                 {p.id === "any" ? <UsersIcon /> : initials(p.name)}
               </span>
@@ -833,11 +850,10 @@ export default function BookingPage() {
                     setDate(d);
                     setSlot(null);
                   }}
-                  className={`flex w-[68px] shrink-0 cursor-pointer flex-col items-center rounded-md border py-2.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134a8e]/40 sm:w-auto ${
-                    selected
-                      ? "border-[#134a8e] bg-[#134a8e] text-white"
-                      : "border-[#d5d5d5] bg-white text-slate-800 hover:border-[#134a8e]/50"
-                  }`}
+                  className={`flex w-[68px] shrink-0 cursor-pointer flex-col items-center rounded-md border py-2.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134a8e]/40 sm:w-auto ${selected
+                    ? "border-[#134a8e] bg-[#134a8e] text-white"
+                    : "border-[#d5d5d5] bg-white text-slate-800 hover:border-[#134a8e]/50"
+                    }`}
                 >
                   <span className={`text-xs font-medium ${selected ? "text-white/80" : "text-slate-500"}`}>
                     {i === 0 ? "Today" : d.toLocaleDateString("en-IN", { weekday: "short" })}
@@ -873,13 +889,12 @@ export default function BookingPage() {
                             disabled={disabled}
                             aria-pressed={selected}
                             onClick={() => setSlot(t)}
-                            className={`h-10 cursor-pointer rounded-md border text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134a8e]/40 ${
-                              selected
-                                ? "border-[#134a8e] bg-[#134a8e] text-white"
-                                : disabled
+                            className={`h-10 cursor-pointer rounded-md border text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134a8e]/40 ${selected
+                              ? "border-[#134a8e] bg-[#134a8e] text-white"
+                              : disabled
                                 ? "cursor-not-allowed border-slate-100 bg-slate-50 text-slate-300 line-through"
                                 : "border-[#d5d5d5] bg-white text-slate-800 hover:border-[#134a8e]/50"
-                            }`}
+                              }`}
                           >
                             {fmt12(t)}
                           </button>
@@ -963,7 +978,6 @@ export default function BookingPage() {
       {
         title: "Service",
         edit: 0,
-        image: service.image,
         lines: [`${service.name} (${service.duration} min)`, money(service.price)],
       },
       { title: "Provider", edit: 1, lines: [provider.name, provider.role] },
@@ -979,19 +993,16 @@ export default function BookingPage() {
       <div className="space-y-3">
         {blocks.map((b) => (
           <div key={b.title} className="flex items-start justify-between gap-4 rounded-md border border-[#DAE2EC] p-4">
-            <div className="flex min-w-0 gap-3">
-              {b.image && <Photo src={b.image} className="h-16 w-16 shrink-0 rounded-md" />}
-              <div className="min-w-0">
-                <p className="text-xs font-semibold text-slate-500">{b.title}</p>
-                {b.lines.map((l, i) => (
-                  <p
-                    key={i}
-                    className={`break-words ${i === 0 ? "mt-1 font-bold text-slate-900" : "text-sm text-slate-600"}`}
-                  >
-                    {l}
-                  </p>
-                ))}
-              </div>
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-slate-500">{b.title}</p>
+              {b.lines.map((l, i) => (
+                <p
+                  key={i}
+                  className={`break-words ${i === 0 ? "mt-1 font-bold text-slate-900" : "text-sm text-slate-600"}`}
+                >
+                  {l}
+                </p>
+              ))}
             </div>
             <button
               type="button"
@@ -1040,7 +1051,10 @@ export default function BookingPage() {
   return (
     <main ref={topRef} className="w-full scroll-mt-4 bg-[#f6f8fc] pb-28 lg:pb-12">
       {/* ---------- Banner (full width) ---------- */}
-      <section ref={heroRef} className="relative overflow-hidden lg:bg-gradient-to-b lg:from-[#fce7f3] lg:via-[#f3e8ff] lg:to-[#f6f8fc] lg:pb-24">
+      <section
+        ref={heroRef}
+        className="relative overflow-hidden lg:bg-gradient-to-b lg:from-[#fce7f3] lg:via-[#f3e8ff] lg:to-[#f6f8fc] lg:pb-24"
+      >
         {/* Cover photo on the right, fading into the background */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 hidden w-[58%] lg:block">
           <div
@@ -1092,11 +1106,8 @@ export default function BookingPage() {
 
       {/* Compact sticky business banner: appears after the main hero scrolls away. */}
       <div
-        className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${
-          showStickyBanner
-            ? "translate-y-0 opacity-100"
-            : "-translate-y-full opacity-0 pointer-events-none"
-        }`}
+        className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${showStickyBanner ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0 pointer-events-none"
+          }`}
         aria-hidden={!showStickyBanner}
       >
         <div className="border-b border-[#DAE2EC] bg-white/95 shadow-[0_8px_24px_-18px_rgba(15,35,75,0.35)] backdrop-blur-xl">
@@ -1131,9 +1142,10 @@ export default function BookingPage() {
         </div>
       </div>
 
-      {/* ---------- Cards (overlap the banner a little, like the reference) ---------- */}
+      {/* ---------- Cards (overlap the banner a little) ---------- */}
       <div className="relative mx-auto mt-5 w-full max-w-[1628px] px-4 sm:px-6 lg:-mt-16 lg:px-10 2xl:px-20">
-        <div className="grid gap-5 lg:grid-cols-[1fr_360px] lg:items-start lg:gap-6 xl:grid-cols-[300px_minmax(0,1fr)_340px]">
+        {/* Narrower side columns + smaller gap = wider service section */}
+        <div className="grid gap-4 lg:grid-cols-[1fr_320px] lg:items-start lg:gap-4 xl:grid-cols-[260px_minmax(0,1fr)_300px] xl:gap-4">
           {/* Photos + selected service (xl and up) */}
           <GallerySide images={business.gallery} name={business.name} service={service} onOpen={setLightbox} />
 
@@ -1152,20 +1164,18 @@ export default function BookingPage() {
                       className="flex shrink-0 cursor-pointer items-center gap-2 disabled:cursor-default"
                     >
                       <span
-                        className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold transition ${
-                          i < step
-                            ? "bg-[#134a8e] text-white"
-                            : i === step
+                        className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold transition ${i < step
+                          ? "bg-[#134a8e] text-white"
+                          : i === step
                             ? "bg-[#134a8e] text-white ring-4 ring-[#134a8e]/15"
                             : "bg-slate-100 text-slate-400"
-                        }`}
+                          }`}
                       >
                         {i < step ? <CheckIcon /> : i + 1}
                       </span>
                       <span
-                        className={`whitespace-nowrap text-sm font-semibold ${
-                          i <= step ? "text-slate-900" : "text-slate-400"
-                        }`}
+                        className={`whitespace-nowrap text-sm font-semibold ${i <= step ? "text-slate-900" : "text-slate-400"
+                          }`}
                       >
                         {label}
                       </span>
@@ -1208,25 +1218,88 @@ export default function BookingPage() {
             </section>
           </div>
 
-          {/* Summary (laptop and up) */}
-          <aside className="hidden rounded-xl border border-[#DAE2EC] bg-white p-5 shadow-[0_10px_30px_-22px_rgba(15,35,75,0.28)] lg:sticky lg:top-24 lg:block xl:col-start-3 xl:row-start-2">
-            <h2 className="text-base font-bold text-slate-900">Booking summary</h2>
-            <p className="text-[13px] text-slate-500">{business.name}</p>
+          {/* Summary with tokens (laptop and up) */}
 
-            <div className="mt-3 divide-y divide-slate-100 border-t border-slate-100">
-              <SummaryRow label="Service" value={service ? service.name : "Not selected"} muted={!service} />
-              <SummaryRow label="Provider" value={provider.name} />
-              <SummaryRow label="Date" value={dateShort || "Not selected"} muted={!date} />
-              <SummaryRow label="Time" value={slot ? fmt12(slot) : "Not selected"} muted={!slot} />
-              <SummaryRow label="Duration" value={service ? `${service.duration} min` : "-"} muted={!service} />
+          {/* Premium Booking Summary */}
+          <aside className="hidden min-w-0 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:sticky lg:top-24 lg:block xl:col-start-3 xl:row-start-2">
+            {/* Header */}
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-base font-semibold text-slate-900">Booking summary</h2>
+                <p className="mt-0.5 text-xs text-slate-500">{business.name}</p>
+              </div>
+              <span className="rounded-full bg-[#f3f7fd] px-2.5 py-1 text-[11px] font-semibold text-[#134a8e]">
+                Step {step + 1} of {steps.length}
+              </span>
             </div>
 
-            <div className="mt-2 flex items-center justify-between border-t border-dashed border-slate-200 pt-4">
-              <span className="text-sm font-semibold text-slate-700">Total</span>
-              <span className="text-xl font-bold text-[#134a8e]">{money(total)}</span>
+            {/* Slim progress */}
+            <div className="mt-4 h-1 overflow-hidden rounded-full bg-slate-100">
+              <div
+                className="h-full rounded-full bg-[#134a8e] transition-all duration-300"
+                style={{ width: `${((step + 1) / steps.length) * 100}%` }}
+              />
             </div>
-            <p className="mt-1 text-xs text-slate-500">Pay at the venue after your service.</p>
+
+            {/* Selections */}
+            <dl className="mt-5 divide-y divide-slate-100 text-sm">
+              {[
+                { label: "Service", value: service?.name, onRemove: removeService },
+                { label: "Provider", value: providerPicked ? provider.name : null, onRemove: removeProvider },
+                { label: "Date", value: date ? dateShort : null, onRemove: removeDate },
+                { label: "Time", value: slot ? fmt12(slot) : null, onRemove: removeSlot },
+                { label: "Duration", value: service ? `${service.duration} min` : null },
+              ].map(({ label, value, onRemove }) => (
+                <div key={label} className="flex items-center justify-between gap-3 py-2.5">
+                  <dt className="text-slate-500">{label}</dt>
+                  <dd className="flex min-w-0 items-center gap-2">
+                    {value ? (
+                      <>
+                        <span className="truncate font-medium text-slate-900">{value}</span>
+                        {onRemove && (
+                          <button
+                            type="button"
+                            onClick={onRemove}
+                            aria-label={`Remove ${label}`}
+                            className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                          >
+                            ✕
+                          </button>
+                        )}
+                      </>
+                    ) : (
+                      <span className="text-slate-300">—</span>
+                    )}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+
+            {/* Price */}
+            <div className="mt-2 space-y-2 border-t border-slate-100 pt-4 text-sm">
+              <div className="flex justify-between">
+                <span className="text-slate-500">Service amount</span>
+                <span className="font-medium text-slate-800">{money(total)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-500">Booking fee</span>
+                <span className="font-medium text-emerald-600">Free</span>
+              </div>
+            </div>
+
+            {/* Total */}
+            <div className="mt-4 flex items-center justify-between rounded-xl bg-[#f3f7fd] px-4 py-3.5">
+              <span className="text-sm font-medium text-slate-600">Total payable</span>
+              <span className="text-xl font-bold tracking-tight text-[#134a8e]">{money(total)}</span>
+            </div>
+
+            {/* Note */}
+            <p className="mt-3 flex items-center gap-1.5 text-xs text-slate-500">
+              <CheckIcon className="h-3.5 w-3.5 text-emerald-600" />
+              Pay at the venue. No advance payment needed.
+            </p>
           </aside>
+
         </div>
       </div>
 

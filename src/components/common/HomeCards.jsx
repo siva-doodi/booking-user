@@ -137,7 +137,7 @@ export default function HomeCards({
 }) {
   return (
     <section aria-label={title} className="w-full py-5 sm:py-8">
-      <div className="mx-auto w-full max-w-[1628px] px-4 sm:px-6 lg:px-20">
+      <div className="mx-auto w-full max-w-[1628px] px-4 sm:px-6 lg:px-10">
         {/* Heading */}
         <div className="mb-3 flex items-center justify-between gap-4 sm:mb-5">
           <h2 className="text-lg font-bold tracking-tight text-slate-900 sm:text-2xl">

@@ -14,4 +14,6 @@ export { default as OurDetails } from "./booking/OurDetails";
 export { default as Review } from "./booking/Review";
 export { default as BookingSummary } from "./booking/BookingSummary";
 export { default as BookingMobileGallery } from "./booking/BookingMobileGallery";
+export { default as BookingGallerySide } from "./booking/BookingGallerySide";
 export { default as BookingReceipt } from "./booking/BookingReceipt";
+export {default as Lightbox}from "./booking/Lightbox"

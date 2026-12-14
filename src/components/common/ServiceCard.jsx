@@ -139,7 +139,7 @@ export default function ServiceCard({
 }) {
   return (
     <section className="w-full  py-5 sm:py-8">
-      <div className="mx-auto w-full max-w-[1628px] px-4 sm:px-6 lg:px-20">
+      <div className="mx-auto w-full max-w-[1628px] px-4 sm:px-6 lg:px-10">
 
         {(title || button) && (
           <div className="mb-4 flex items-center justify-between">

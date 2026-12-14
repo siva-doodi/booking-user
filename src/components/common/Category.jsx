@@ -215,7 +215,7 @@ export default function Category({ categories = defaultCategories }) {
       aria-labelledby="categories-heading"
       className="w-full  py-5 sm:py-8"
     >
-      <div className="mx-auto w-full max-w-[1628px] px-6 sm:px-6 lg:px-20">
+      <div className="mx-auto w-full max-w-[1628px] px-6 sm:px-6 lg:px-10">
         <h2
           id="categories-heading"
           className="mb-3 text-lg font-bold tracking-tight text-slate-900 sm:mb-5 sm:text-2xl"

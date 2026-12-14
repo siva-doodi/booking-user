@@ -1,5 +1,22 @@
-
 "use client";
+
+import { OptionCard, StarIcon } from "../booking/BookingUI";
+
+const avatarTones = [
+  "bg-[#e6edf9] text-[#254e91]",
+  "bg-[#ede6f6] text-[#62527f]",
+  "bg-[#def1f7] text-[#1f6f9c]",
+  "bg-[#fcefd6] text-[#a96a12]",
+];
+
+const initials = (name = "") =>
+  name
+    .split(" ")
+    .filter(Boolean)
+    .map((w) => w[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
 
 export default function Provider({
   providers = [],
@@ -18,9 +35,7 @@ export default function Provider({
 
   if (error) {
     return (
-      <p className="rounded-md bg-rose-50 p-4 text-sm text-rose-600">
-        {error}
-      </p>
+      <p className="rounded-md bg-rose-50 p-4 text-sm text-rose-600">{error}</p>
     );
   }
 
@@ -34,21 +49,14 @@ export default function Provider({
 
   return (
     <div role="radiogroup" aria-label="Provider" className="grid gap-3 sm:grid-cols-2">
-      {providers.map((provider) => {
-        const active = selected?.id === provider.id;
+      {providers.map((provider, i) => {
+        const rating = provider.rating ?? provider.average_rating;
 
         return (
-          <button
+          <OptionCard
             key={provider.id}
-            type="button"
-            role="radio"
-            aria-checked={active}
+            selected={selected?.id === provider.id}
             onClick={() => onSelect(provider)}
-            className={`flex items-center gap-3 rounded-md border p-4 text-left ${
-              active
-                ? "border-[#134a8e] bg-[#f3f7fd] ring-1 ring-[#134a8e]"
-                : "border-[#d5d5d5] hover:border-[#134a8e]"
-            }`}
           >
             {provider.photo_url ? (
               <img
@@ -58,32 +66,38 @@ export default function Provider({
                 className="h-12 w-12 shrink-0 rounded-md object-cover"
               />
             ) : (
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#e8eef9] font-bold text-[#134a8e]">
-                {provider.name?.slice(0, 2).toUpperCase()}
+              <span
+                className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-md text-sm font-bold ${
+                  avatarTones[i % avatarTones.length]
+                }`}
+              >
+                {initials(provider.name)}
               </span>
             )}
 
             <div className="min-w-0 flex-1">
-              <p className="truncate font-bold text-slate-900">
-                {provider.name}
-              </p>
-
-              <p className="text-[13px] text-slate-500">
+              <p className="truncate font-bold text-slate-900">{provider.name}</p>
+              <p className="line-clamp-1 text-[13px] text-slate-500">
                 {provider.role || "Service provider"}
               </p>
 
-              {provider.exp && (
-                <p className="mt-1 text-xs text-slate-600">
-                  {provider.exp} experience
+              {(rating || provider.exp) && (
+                <p className="mt-1 flex items-center gap-1 text-xs font-semibold text-slate-700">
+                  {rating ? (
+                    <>
+                      <StarIcon /> {Number(rating).toFixed(1)}
+                    </>
+                  ) : null}
+                  {provider.exp && (
+                    <span className="font-normal text-slate-500">
+                      {rating ? "· " : ""}
+                      {provider.exp}
+                    </span>
+                  )}
                 </p>
               )}
             </div>
-            <span className={`h-5 w-5 shrink-0 rounded-full border-2 ${
-              active
-                ? "border-[#134a8e] bg-[#134a8e]"
-                : "border-slate-300"
-            }`} />
-          </button>
+          </OptionCard>
         );
       })}
     </div>

@@ -1,104 +1,7 @@
-
 "use client";
 
-import { useRef, useState } from "react";
+import { CheckIcon } from "../booking/BookingUI";
 
-// Summary row
-function SummaryRow({ label, value, muted = false }) {
-  return (
-    <div className="flex items-start justify-between gap-4 py-2.5 text-sm">
-      <span className="shrink-0 text-slate-500">
-        {label}
-      </span>
-
-      <span
-        className={`text-right font-semibold ${
-          muted
-            ? "font-medium text-slate-400"
-            : "text-slate-900"
-        }`}
-      >
-        {value}
-      </span>
-    </div>
-  );
-}
-
-// Business image gallery
-function Gallery({ images = [], name }) {
-  const ref = useRef(null);
-  const [index, setIndex] = useState(0);
-
-  const validImages = images.filter(Boolean);
-
-  const show = (i) => {
-    if (!ref.current) return;
-
-    ref.current.scrollTo({
-      left: i * ref.current.clientWidth,
-      behavior: "smooth",
-    });
-
-    setIndex(i);
-  };
-
-  if (!validImages.length) {
-    return (
-      <div className="mt-3 flex aspect-[16/9] items-center justify-center rounded-md bg-slate-100 text-sm text-slate-400">
-        No business images available
-      </div>
-    );
-  }
-
-  return (
-    <div className="mt-3">
-      <div
-        ref={ref}
-        onScroll={(e) => {
-          const el = e.currentTarget;
-
-          if (el.clientWidth) {
-            setIndex(
-              Math.round(el.scrollLeft / el.clientWidth)
-            );
-          }
-        }}
-        className="flex snap-x snap-mandatory overflow-x-auto rounded-md [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      >
-        {validImages.map((src, i) => (
-          <img
-            key={`${src}-${i}`}
-            src={src}
-            alt={`${name || "Business"} photo ${i + 1}`}
-            loading="lazy"
-            className="aspect-[16/9] w-full shrink-0 snap-center object-cover"
-          />
-        ))}
-      </div>
-
-      {validImages.length > 1 && (
-        <div className="mt-2 flex justify-center gap-1.5">
-          {validImages.map((src, i) => (
-            <button
-              key={`${src}-${i}`}
-              type="button"
-              aria-label={`Show photo ${i + 1}`}
-              aria-current={i === index}
-              onClick={() => show(i)}
-              className={`h-1.5 rounded-full transition-all ${
-                i === index
-                  ? "w-5 bg-[#134a8e]"
-                  : "w-1.5 bg-slate-300"
-              }`}
-            />
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
-// Main booking summary
 export default function BookingSummary({
   business,
   service,
@@ -107,102 +10,109 @@ export default function BookingSummary({
   slot,
   total = 0,
   money,
+  onRemoveService,
+  onRemoveProvider,
+  onRemoveDate,
+  onRemoveSlot,
+  step = 0,
+  totalSteps = 5,
 }) {
-  const businessName =
-    business?.name || "Business";
-
-  const images = (business?.gallery || [])
-    .map((image) =>
-      typeof image === "string"
-        ? image
-        : image?.url || image?.image_url
-    )
-    .filter(Boolean);
-
-  const serviceName =
-    service?.name || "Not selected";
-
-  const providerName =
-    provider?.name || "Not selected";
-
-  const duration = service?.duration;
-
   const formatMoney =
     money || ((value) => `₹${Number(value || 0).toLocaleString("en-IN")}`);
 
+  const progress = ((step + 1) / totalSteps) * 100;
+
+  const providerName =
+    provider?.provider_name || provider?.name || provider?.staff_name;
+
+  const serviceName = service?.service_name || service?.name;
+
+  const duration = service?.duration_minutes ?? service?.duration;
+
+  const rows = [
+    { label: "Service", value: serviceName, onRemove: onRemoveService },
+    { label: "Provider", value: providerName, onRemove: onRemoveProvider },
+    { label: "Date", value: date, onRemove: onRemoveDate },
+    { label: "Time", value: slot, onRemove: onRemoveSlot },
+    { label: "Duration", value: duration ? `${duration} min` : null },
+  ];
+
   return (
-    <aside className="hidden rounded-md border border-[#DAE2EC] bg-white p-5 lg:sticky lg:top-6 lg:block">
+    <aside className="hidden min-w-0 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:sticky lg:top-24 lg:block xl:col-start-3 xl:row-start-2">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div className="min-w-0">
+          <h2 className="text-base font-semibold text-slate-900">Booking summary</h2>
+          <p className="mt-0.5 truncate text-xs text-slate-500">
+            {business?.name || "Business"}
+          </p>
+        </div>
+        <span className="shrink-0 rounded-full bg-[#f3f7fd] px-2.5 py-1 text-[11px] font-semibold text-[#134a8e]">
+          Step {step + 1} of {totalSteps}
+        </span>
+      </div>
 
-      {/* Heading */}
-      <h2 className="text-base font-bold text-slate-900">
-        Booking summary
-      </h2>
-
-      <p className="text-[13px] text-slate-500">
-        {businessName}
-      </p>
-
-      {/* Business gallery */}
-      <Gallery
-        images={images}
-        name={businessName}
-      />
-
-      {/* Selected booking details */}
-      <div className="mt-3 divide-y divide-slate-100 border-t border-slate-100">
-
-        <SummaryRow
-          label="Service"
-          value={serviceName}
-          muted={!service}
+      {/* Progress */}
+      <div className="mt-4 h-1 overflow-hidden rounded-full bg-slate-100">
+        <div
+          className="h-full rounded-full bg-[#134a8e] transition-all duration-300"
+          style={{ width: `${progress}%` }}
         />
+      </div>
 
-        <SummaryRow
-          label="Provider"
-          value={providerName}
-          muted={!provider}
-        />
+      {/* Selections */}
+      <dl className="mt-5 divide-y divide-slate-100 text-sm">
+        {rows.map(({ label, value, onRemove }) => (
+          <div key={label} className="flex items-center justify-between gap-3 py-2.5">
+            <dt className="text-slate-500">{label}</dt>
+            <dd className="flex min-w-0 items-center gap-2">
+              {value ? (
+                <>
+                  <span className="truncate font-medium text-slate-900">{value}</span>
+                  {onRemove && (
+                    <button
+                      type="button"
+                      onClick={onRemove}
+                      aria-label={`Remove ${label}`}
+                      className="flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                    >
+                      ✕
+                    </button>
+                  )}
+                </>
+              ) : (
+                <span className="text-slate-300">—</span>
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
 
-        <SummaryRow
-          label="Date"
-          value={date || "Not selected"}
-          muted={!date}
-        />
-
-        <SummaryRow
-          label="Time"
-          value={slot || "Not selected"}
-          muted={!slot}
-        />
-
-        <SummaryRow
-          label="Duration"
-          value={
-            duration
-              ? `${duration} min`
-              : "-"
-          }
-          muted={!service}
-        />
-
+      {/* Price */}
+      <div className="mt-2 space-y-2 border-t border-slate-100 pt-4 text-sm">
+        <div className="flex justify-between">
+          <span className="text-slate-500">Service amount</span>
+          <span className="font-medium text-slate-800">{formatMoney(total)}</span>
+        </div>
+        <div className="flex justify-between">
+          <span className="text-slate-500">Booking fee</span>
+          <span className="font-medium text-emerald-600">Free</span>
+        </div>
       </div>
 
       {/* Total */}
-      <div className="mt-2 flex items-center justify-between border-t border-dashed border-slate-200 pt-4">
-        <span className="text-sm font-semibold text-slate-700">
-          Total
-        </span>
-
-        <span className="text-xl font-bold text-[#134a8e]">
+      <div className="mt-4 flex items-center justify-between rounded-xl bg-[#f3f7fd] px-4 py-3.5">
+        <span className="text-sm font-medium text-slate-600">Total payable</span>
+        <span className="text-xl font-bold tracking-tight text-[#134a8e]">
           {formatMoney(total)}
         </span>
       </div>
 
-      {/* Payment information */}
-      <p className="mt-1 text-xs text-slate-500">
-        Pay at the venue after your service.
+      {/* Note */}
+      <p className="mt-3 flex items-center gap-1.5 text-xs text-slate-500">
+        <CheckIcon className="h-3.5 w-3.5 text-emerald-600" />
+        Pay at the venue. No advance payment needed.
       </p>
-
     </aside>
   );
 }

@@ -175,7 +175,7 @@ export default function Header({ city = "Hyderabad" }) {
   return (
     <>
       <header className="w-full border-b border-[#DAE2EC] bg-white">
-        <div className="mx-auto flex w-full max-w-[1628px] flex-wrap items-center gap-x-3 gap-y-2.5 px-4 py-3 sm:h-16 sm:flex-nowrap sm:gap-5 sm:px-6 sm:py-0 lg:px-20">
+        <div className="mx-auto flex w-full max-w-[1628px] flex-wrap items-center gap-x-3 gap-y-2.5 px-4 py-3 sm:h-16 sm:flex-nowrap sm:gap-5 sm:px-6 sm:py-0 lg:px-10">
           {/* Logo */}
           <Link
             href="/"
