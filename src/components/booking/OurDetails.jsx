@@ -35,7 +35,8 @@ export default function OurDetails({ form, errors = {}, onChange }) {
 
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      {/* Full name */}
+
+      {/* Full Name */}
       <div className="sm:col-span-2">
         <Field label="Full name" error={errors.name}>
           <input
@@ -50,7 +51,7 @@ export default function OurDetails({ form, errors = {}, onChange }) {
         </Field>
       </div>
 
-      {/* Mobile number */}
+      {/* Mobile Number */}
       <Field label="Mobile number" error={errors.phone}>
         <div className="flex">
           <span className="flex h-11 items-center rounded-l-md border border-r-0 border-[#d5d5d5] bg-slate-50 px-3 text-sm font-medium text-slate-600">
@@ -64,10 +65,14 @@ export default function OurDetails({ form, errors = {}, onChange }) {
             autoComplete="tel-national"
             maxLength={10}
             value={form.phone || ""}
-            onChange={(e) =>
-              onChange("phone", e.target.value.replace(/\D/g, "").slice(0, 10))
-            }
-            placeholder="10-digit number"
+            onChange={(e) => {
+              const phone = e.target.value
+                .replace(/\D/g, "")
+                .slice(0, 10);
+
+              onChange("phone", phone);
+            }}
+            placeholder="Enter 10-digit mobile number"
             className={`${inputClass(errors.phone)} rounded-l-none`}
           />
         </div>
@@ -99,6 +104,7 @@ export default function OurDetails({ form, errors = {}, onChange }) {
           />
         </Field>
       </div>
+
     </div>
   );
 }

@@ -28,16 +28,83 @@ function Icon({ d, className = "h-5 w-5" }) {
   );
 }
 
-const perks = [
-  "Choose your doctor, service and time slot",
-  "Get instant booking confirmation",
-  "See and manage all your visits in one place",
+const DAYS = [
+  { d: "Mon", n: 14 },
+  { d: "Tue", n: 15 },
+  { d: "Wed", n: 16 },
+  { d: "Thu", n: 17 },
+  { d: "Fri", n: 18 },
 ];
+const SLOTS = ["9:00 AM", "9:30 AM", "10:00 AM", "10:30 AM", "11:00 AM", "11:30 AM"];
+
+/* Booking preview drawn with CSS, so no image file is needed. */
+function BookingPreview() {
+  return (
+    <div className="relative mx-auto w-full max-w-[300px]" aria-hidden="true">
+      <div className="rounded-2xl bg-white p-4 text-slate-800 shadow-xl">
+        <div className="flex items-center gap-3">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#eef3fb] text-[#134a8e]">
+            <Icon d="M12 5v14M5 12h14" />
+          </span>
+          <div>
+            <p className="text-sm font-bold leading-tight">General Physician</p>
+            <p className="text-xs text-slate-500">30 min consultation</p>
+          </div>
+        </div>
+
+        <div className="mt-4 grid grid-cols-5 gap-1.5">
+          {DAYS.map((day, i) => (
+            <div
+              key={day.d}
+              className={`rounded-lg py-1.5 text-center ${
+                i === 2 ? "bg-[#134a8e] text-white" : "bg-slate-50 text-slate-600"
+              }`}
+            >
+              <p className="text-[10px] font-medium opacity-80">{day.d}</p>
+              <p className="text-sm font-bold">{day.n}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-3 grid grid-cols-3 gap-1.5">
+          {SLOTS.map((slot, i) => (
+            <span
+              key={slot}
+              className={`rounded-md border py-1.5 text-center text-[11px] font-medium ${
+                i === 2
+                  ? "border-[#134a8e] bg-[#eef3fb] text-[#134a8e]"
+                  : "border-slate-200 text-slate-600"
+              }`}
+            >
+              {slot}
+            </span>
+          ))}
+        </div>
+
+        <div className="mt-4 flex h-9 items-center justify-center rounded-lg bg-[#134a8e] text-xs font-semibold text-white">
+          Confirm booking
+        </div>
+      </div>
+
+      {/* Floating confirmation */}
+      <div className="absolute -bottom-4 -left-4 flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 shadow-lg">
+        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-white">
+          <Icon d="M5 12l5 5 9-10" className="h-3 w-3" />
+        </span>
+        Booking confirmed
+      </div>
+    </div>
+  );
+}
 
 const primaryBtn =
   "flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#134a8e] text-[15px] font-semibold text-white shadow-sm transition hover:bg-[#0f3b72] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134a8e]/40 focus-visible:ring-offset-2 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none";
 
-export default function LoginModal({ open, onClose, onSuccess }) {
+/**
+ * bannerSrc (optional): path to your own banner image.
+ * Without it, the booking preview above is shown.
+ */
+export default function LoginModal({ open, onClose, onSuccess, bannerSrc }) {
   const {
     step,
     phone,
@@ -71,35 +138,38 @@ export default function LoginModal({ open, onClose, onSuccess }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="login-title"
-        className="relative my-auto grid w-full max-w-[780px] overflow-hidden rounded-2xl bg-white shadow-2xl md:grid-cols-[5fr_6fr]"
+        className="relative my-auto grid w-full max-w-[400px] overflow-hidden rounded-2xl bg-white shadow-2xl md:min-h-[500px] md:max-w-[840px] md:grid-cols-[1.05fr_1fr]"
       >
-        {/* Brand panel (desktop only) */}
-        <aside className="hidden flex-col justify-between bg-[#134a8e] p-8 text-white md:flex">
-          <span className="text-2xl font-extrabold tracking-tight">Slotly</span>
+        {/* Left: banner (desktop only) */}
+        <aside className="relative hidden flex-col justify-between overflow-hidden bg-[#134a8e] p-8 text-white md:flex">
+          {bannerSrc ? (
+            <>
+              <img src={bannerSrc} alt="" className="absolute inset-0 h-full w-full object-cover" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0b2d57]/90 via-[#0b2d57]/30 to-[#0b2d57]/50" />
+            </>
+          ) : (
+            <div className="pointer-events-none absolute -right-24 top-10 h-72 w-72 rounded-full bg-white/[0.07]" />
+          )}
 
-          <div>
-            <h3 className="text-2xl font-bold leading-snug">
-              Book your doctor visit in under a minute
-            </h3>
+          <span className="relative text-2xl font-extrabold tracking-tight">BookIt</span>
 
-            <ul className="mt-6 space-y-3.5">
-              {perks.map((perk) => (
-                <li key={perk} className="flex items-start gap-3 text-sm text-white/85">
-                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/15">
-                    <Icon d="M5 12l5 5 9-10" className="h-3 w-3" />
-                  </span>
-                  {perk}
-                </li>
-              ))}
-            </ul>
+          {!bannerSrc && (
+            <div className="relative my-6">
+              <BookingPreview />
+            </div>
+          )}
+
+          <div className="relative">
+            <h3 className="text-xl font-bold leading-snug">Book appointments in a few taps</h3>
+            <p className="mt-1.5 text-sm text-white/75">
+              Pick a service, choose a time and get instant confirmation.
+            </p>
           </div>
-
-          <p className="text-xs text-white/60">Trusted by patients and clinics across India</p>
         </aside>
 
-        {/* Form panel */}
-        <section className="relative flex flex-col px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-5 sm:px-8 sm:pb-8 sm:pt-6">
-          <div className="flex items-center justify-between">
+        {/* Right: form */}
+        <section className="relative flex flex-col justify-center px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-5 sm:px-8 sm:pb-8 sm:pt-6">
+          <div className="flex items-center justify-between md:absolute md:inset-x-8 md:top-6">
             {isPhoneStep ? (
               <span className="text-xl font-extrabold tracking-tight text-[#134a8e] md:invisible">
                 BookIt
@@ -125,7 +195,7 @@ export default function LoginModal({ open, onClose, onSuccess }) {
             </button>
           </div>
 
-          <div className="mt-6 md:mt-10">
+          <div className="mt-6 md:mt-0">
             <h2 id="login-title" className="text-2xl font-bold tracking-tight text-slate-900">
               {isPhoneStep ? "Login or sign up" : "Verify your number"}
             </h2>
@@ -210,7 +280,7 @@ export default function LoginModal({ open, onClose, onSuccess }) {
                     onChange={(event) => handleOtpChange(index, event.target.value)}
                     onKeyDown={(event) => handleOtpKeyDown(index, event)}
                     onFocus={(event) => event.target.select()}
-                    className={`h-12 w-full min-w-0 rounded-lg border text-center text-xl font-semibold text-slate-900 transition focus:outline-none focus:ring-2 sm:h-14 ${
+                    className={`h-12 w-full min-w-0 rounded-lg border text-center text-xl font-semibold text-slate-900 transition focus:outline-none focus:ring-2 sm:h-12 ${
                       error
                         ? "border-rose-400 bg-white focus:ring-rose-200"
                         : digit

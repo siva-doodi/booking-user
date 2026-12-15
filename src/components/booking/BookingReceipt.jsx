@@ -1,127 +1,199 @@
+
 "use client";
 
 import Link from "next/link";
 import { useEffect } from "react";
 
-function Row({ label, value }) {
-  return (
-    <div className="flex items-start justify-between gap-4 py-1">
-      <span className="text-slate-500">{label}</span>
-      <span className="text-right font-semibold text-slate-900">{value}</span>
-    </div>
-  );
-}
-
-// Torn zigzag edge at the bottom of the receipt
-function TornEdge() {
+function CheckIcon() {
   return (
     <svg
-      className="block w-full"
-      height="10"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-7 w-7"
       aria-hidden="true"
-      preserveAspectRatio="none"
     >
-      <defs>
-        <pattern
-          id="receipt-teeth"
-          width="12"
-          height="10"
-          patternUnits="userSpaceOnUse"
-        >
-          <polygon points="0,0 12,0 6,10" fill="#ffffff" />
-        </pattern>
-      </defs>
-      <rect width="100%" height="10" fill="url(#receipt-teeth)" />
+      <path d="m5 12 4 4L19 6" />
     </svg>
   );
 }
 
-export default function BookingReceipt({ open, onClose, result, money }) {
+function Row({ label, value }) {
+  return (
+    <div className="flex items-center justify-between gap-4 border-b border-slate-100 py-3 last:border-0">
+      <span className="text-sm text-slate-500">{label}</span>
+      <span className="max-w-[65%] break-words text-right text-sm font-semibold text-slate-900">
+        {value || "Not available"}
+      </span>
+    </div>
+  );
+}
+
+export default function BookingReceipt({
+  open,
+  onClose,
+  result,
+  money,
+  businessName,
+}) {
   useEffect(() => {
     if (!open) return;
 
-    const onKey = (e) => {
-      if (e.key === "Escape") onClose();
+    const previousOverflow = document.body.style.overflow;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        onClose?.();
+      }
     };
 
-    document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open || !result) return null;
 
+  const bookingId =
+    result.appointment_number ||
+    result.booking_id ||
+    result.id ||
+    "Confirmed";
+
+  const serviceName = result.service_name || "Appointment";
+  const providerName =
+    result.staff_name ||
+    result.provider_name ||
+    "Any available";
+
+  const appointmentDate =
+    result.appointment_date ||
+    result.date ||
+    "Not available";
+
+  const appointmentTime =
+    result.slot_time ||
+    result.appointment_time ||
+    "Not available";
+
+  const amount =
+    result.total_amount ?? result.amount ?? 0;
+
+  const formattedAmount =
+    typeof money === "function"
+      ? money(amount)
+      : `₹${amount}`;
+
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/60 p-4"
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Booking receipt"
-    >
-      <div
-        className="my-auto w-full max-w-sm drop-shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Receipt body */}
-        <div className="bg-white px-6 pb-5 pt-6 font-mono text-[13px]">
-          {/* Header */}
-          <div className="text-center">
-            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-2xl font-bold text-emerald-600">
-              ✓
+    <section className="fixed inset-x-0 bottom-0 top-16 z-40 flex min-h-0 items-start justify-center overflow-y-auto bg-[#f6f8fc] px-4 py-8 sm:items-center sm:py-10">
+
+      {/* Confirmation Card */}
+      <div className="my-auto w-full max-w-[525px] rounded-md border border-[#dfe3e8] bg-white px-5 py-7 shadow-sm sm:px-7 sm:py-8">
+
+        {/* Success Header */}
+        <div className="text-center">
+
+          <div className="mx-auto flex h-[58px] w-[58px] items-center justify-center rounded-full bg-[#d1fae5] text-[#059669]">
+            <CheckIcon />
+          </div>
+
+          <h2 className="mt-4 text-xl font-bold tracking-tight text-slate-900">
+            Booking confirmed
+          </h2>
+
+          <p className="mt-1.5 text-sm leading-5 text-slate-500">
+            We have sent the details to your mobile number and email.
+          </p>
+
+          {/* Booking ID */}
+          <div className="mt-5 inline-flex items-center gap-1.5 rounded-md border border-dashed border-slate-400 bg-[#f8fafc] px-3 py-2">
+            <span className="text-xs text-slate-600">
+              Booking ID
             </span>
-            <h3 className="mt-3 text-base font-bold uppercase tracking-widest text-[#134a8e]">
-              Booking Confirmed
-            </h3>
-            <p className="mt-1 text-[11px] text-slate-500">
-              Show this token at the venue
-            </p>
-          </div>
 
-          {/* Token number */}
-          <div className="mt-4 overflow-hidden rounded-md border-2 border-dashed border-[#134a8e]/40 bg-[#f6f8fc] py-3 text-center">
-            <p className="text-[10px] uppercase tracking-widest text-slate-500">
-              Token No.
-            </p>
-            <p className="mt-0.5 max-w-full break-all px-2 text-sm font-bold tracking-normal text-[#134a8e] sm:text-base">
-              {result.appointment_number}
-            </p>
-          </div>
-
-          <div className="my-4 border-t border-dashed border-slate-300" />
-
-          {/* Details */}
-          <div>
-            <Row label="Service" value={result.service_name} />
-            <Row label="Provider" value={result.staff_name} />
-            <Row label="Date" value={result.appointment_date} />
-            <Row label="Time" value={result.slot_time} />
-          </div>
-
-          <div className="my-4 border-t border-dashed border-slate-300" />
-
-          {/* Total */}
-          <div className="flex items-center justify-between text-base font-bold text-slate-900">
-            <span className="uppercase tracking-wider">Total</span>
-            <span className="text-[#134a8e]">
-              {money(result.total_amount)}
+            <span className="text-sm font-bold text-[#134a8e]">
+              {bookingId}
             </span>
           </div>
+        </div>
 
-          <div className="my-4 border-t border-dashed border-slate-300" />
+        {/* Business and Service */}
+        <div className="mt-6 rounded-md bg-[#f2f5fb] px-3 py-3.5">
+          <h3 className="text-sm font-bold text-slate-900">
+            {serviceName}
+          </h3>
 
-          <p className="text-center text-[11px] text-slate-400">
-            Thank you for booking with us!
+          <p className="mt-1 text-xs text-slate-500">
+            {businessName || result.business_name || result.branch_name || "Business"}
           </p>
         </div>
 
-        {/* Torn bottom edge */}
-        <TornEdge />
+        {/* Booking Information */}
+        <div className="mt-3 rounded-md border border-slate-200 px-3.5 py-1">
+
+          <Row
+            label="Business"
+            value={
+              businessName ||
+              result.business_name ||
+              result.branch_name
+            }
+          />
+
+          <Row
+            label="Service"
+            value={serviceName}
+          />
+
+          <Row
+            label="Provider"
+            value={providerName}
+          />
+
+          <Row
+            label="Date"
+            value={appointmentDate}
+          />
+
+          <Row
+            label="Time"
+            value={appointmentTime}
+          />
+
+          <Row
+            label="Pay at venue"
+            value={formattedAmount}
+          />
+
+        </div>
+
+        {/* Action Buttons */}
+        <div className="mt-5 flex flex-col justify-center gap-3 sm:flex-row">
+
+          <Link
+            href="/bookings"
+            className="inline-flex h-10 items-center justify-center rounded-md bg-[#134a8e] px-5 text-sm font-semibold text-white transition hover:bg-[#103b73]"
+          >
+            View my bookings
+          </Link>
+
+          <Link
+            href="/"
+            onClick={onClose}
+            className="inline-flex h-10 items-center justify-center rounded-md border border-[#134a8e] bg-white px-5 text-sm font-semibold text-[#134a8e] transition hover:bg-[#f0f4fa]"
+          >
+            Back to home
+          </Link>
+
+        </div>
       </div>
-    </div>
+    </section>
   );
 }

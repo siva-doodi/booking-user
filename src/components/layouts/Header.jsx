@@ -1,9 +1,11 @@
+
 "use client";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { LoginModal } from "..";
+import { ProfileDrawer } from "..";
 
 /* ---------- Icons ---------- */
 
@@ -60,17 +62,55 @@ function ChevronIcon({ className = "" }) {
   );
 }
 
+function ProfileIcon({ className = "" }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="8" r="4" />
+      <path d="M5 21a7 7 0 0 1 14 0" />
+    </svg>
+  );
+}
+
 /* ---------- Header ---------- */
 
 export default function Header({ city = "Hyderabad" }) {
   const [query, setQuery] = useState("");
+
   const [isLoginOpen, setIsLoginOpen] = useState(false);
   const [redirectAfterLogin, setRedirectAfterLogin] = useState(false);
+
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [userProfile, setUserProfile] = useState(null);
 
   const router = useRouter();
   const pathname = usePathname();
 
-  // Sync search input with URL when opening search page
+  /* ---------- Load Customer Profile ---------- */
+
+  useEffect(() => {
+    try {
+      const savedUser = localStorage.getItem("customer_user");
+
+      setUserProfile(
+        savedUser ? JSON.parse(savedUser) : null
+      );
+    } catch (error) {
+      console.error("Unable to load customer profile:", error);
+      setUserProfile(null);
+    }
+  }, []);
+
+  /* ---------- Sync Search With URL ---------- */
+
   useEffect(() => {
     if (pathname !== "/search") return;
 
@@ -80,7 +120,8 @@ export default function Header({ city = "Hyderabad" }) {
     setQuery(urlQuery);
   }, [pathname]);
 
-  // Automatic search with 500ms debounce
+  /* ---------- Automatic Search (500ms Debounce) ---------- */
+
   useEffect(() => {
     if (pathname !== "/search") return;
 
@@ -90,9 +131,7 @@ export default function Header({ city = "Hyderabad" }) {
       const params = new URLSearchParams(window.location.search);
       const currentQuery = params.get("q") || "";
 
-      // Minimum 3 characters required
       if (searchValue.length >= 3) {
-        // Avoid unnecessary navigation
         if (currentQuery === searchValue) return;
 
         params.set("q", searchValue);
@@ -104,14 +143,15 @@ export default function Header({ city = "Hyderabad" }) {
           scroll: false,
         });
       } else {
-        // Remove old search query if input is cleared or below 3 chars
         if (currentQuery) {
           params.delete("q");
 
           const remainingParams = params.toString();
 
           router.replace(
-            remainingParams ? `/search?${remainingParams}` : "/search",
+            remainingParams
+              ? `/search?${remainingParams}`
+              : "/search",
             { scroll: false }
           );
         }
@@ -121,7 +161,8 @@ export default function Header({ city = "Hyderabad" }) {
     return () => clearTimeout(timer);
   }, [query, pathname, router]);
 
-  // Navigate to search page when input receives focus
+  /* ---------- Search Handlers ---------- */
+
   const handleSearchFocus = () => {
     if (pathname !== "/search") {
       router.push("/search");
@@ -134,7 +175,6 @@ export default function Header({ city = "Hyderabad" }) {
     }
   };
 
-  // Submit search immediately when Enter is pressed
   const onSubmit = (e) => {
     e.preventDefault();
 
@@ -150,7 +190,8 @@ export default function Header({ city = "Hyderabad" }) {
     router.push(`/search?q=${encodeURIComponent(searchValue)}`);
   };
 
-  // Check login before opening bookings
+  /* ---------- My Bookings ---------- */
+
   const handleBookingsClick = () => {
     const token = localStorage.getItem("access_token");
 
@@ -162,9 +203,36 @@ export default function Header({ city = "Hyderabad" }) {
     }
   };
 
-  // Login success
+  /* ---------- Profile ---------- */
+
+  const handleProfileClick = () => {
+    try {
+      const savedUser = localStorage.getItem("customer_user");
+
+      setUserProfile(
+        savedUser ? JSON.parse(savedUser) : null
+      );
+    } catch (error) {
+      console.error("Unable to read customer profile:", error);
+      setUserProfile(null);
+    }
+
+    setIsProfileOpen(true);
+  };
+
+  /* ---------- Login Success ---------- */
+
   const handleLoginSuccess = (result) => {
-    console.log("Login successful:", result);
+    if (result?.user) {
+      localStorage.setItem(
+        "customer_user",
+        JSON.stringify(result.user)
+      );
+
+      setUserProfile(result.user);
+    }
+
+    setIsLoginOpen(false);
 
     if (redirectAfterLogin) {
       setRedirectAfterLogin(false);
@@ -172,10 +240,25 @@ export default function Header({ city = "Hyderabad" }) {
     }
   };
 
+  /* ---------- Logout ---------- */
+
+  const handleLogout = () => {
+    localStorage.removeItem("access_token");
+    localStorage.removeItem("refresh_token");
+    localStorage.removeItem("customer_user");
+
+    setUserProfile(null);
+    setIsProfileOpen(false);
+
+    router.replace("/");
+    router.refresh();
+  };
+
   return (
     <>
       <header className="w-full border-b border-[#DAE2EC] bg-white">
         <div className="mx-auto flex w-full max-w-[1628px] flex-wrap items-center gap-x-3 gap-y-2.5 px-4 py-3 sm:h-16 sm:flex-nowrap sm:gap-5 sm:px-6 sm:py-0 lg:px-10">
+
           {/* Logo */}
           <Link
             href="/"
@@ -184,7 +267,7 @@ export default function Header({ city = "Hyderabad" }) {
             Slotly
           </Link>
 
-          {/* Search (BookMyShow style: plain bar, no attached button) */}
+          {/* Search */}
           <form
             onSubmit={onSubmit}
             role="search"
@@ -205,29 +288,57 @@ export default function Header({ city = "Hyderabad" }) {
             </label>
           </form>
 
-          {/* Right side: City + My bookings */}
-          <div className="order-2 ml-auto flex shrink-0 items-center gap-3 sm:order-3 sm:gap-5">
+          {/* Right Side */}
+          <div className="order-2 ml-auto flex shrink-0 items-center gap-3 sm:order-3 sm:gap-4">
+
             {/* City */}
             <button
               type="button"
               className="flex items-center gap-1 text-sm font-medium text-slate-800 hover:text-[#134a8e] sm:hidden lg:flex"
             >
-              <span className="max-w-[110px] truncate">{city}</span>
+              <span className="max-w-[110px] truncate">
+                {city}
+              </span>
+
               <ChevronIcon className="h-4 w-4 text-slate-500" />
             </button>
 
-            {/* My bookings */}
+            {/* My Bookings */}
             <button
               type="button"
               onClick={handleBookingsClick}
               aria-label="My bookings"
-              className="cursor-pointer order-5 flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-[#e8eef9] text-[#134a8e] transition hover:bg-[#dbe5f6]"
+              title="My bookings"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#e8eef9] text-[#134a8e] transition hover:bg-[#dbe5f6]"
             >
               <BookingsIcon className="h-5 w-5" />
+            </button>
+
+            {/* Profile */}
+            <button
+              type="button"
+              onClick={handleProfileClick}
+              aria-label="My profile"
+              title="My profile"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-[#DAE2EC] bg-white text-[#134a8e] transition hover:bg-[#e8eef9]"
+            >
+              <ProfileIcon className="h-5 w-5" />
             </button>
           </div>
         </div>
       </header>
+
+      {/* Profile Drawer */}
+      <ProfileDrawer
+        open={isProfileOpen}
+        user={userProfile}
+        onClose={() => setIsProfileOpen(false)}
+        onLogout={handleLogout}
+        onLogin={() => {
+          setIsProfileOpen(false);
+          setIsLoginOpen(true);
+        }}
+      />
 
       {/* Login Popup */}
       <LoginModal

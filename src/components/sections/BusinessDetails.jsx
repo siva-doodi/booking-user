@@ -104,10 +104,7 @@ export default function BookingPageDetails({ branchId, initialData, onConfirmBoo
       try {
         const token = localStorage.getItem("access_token");
 
-        if (!token) {
-          console.log("Customer is not logged in");
-          return;
-        }
+        if (!token) return;
 
         const profile = await getCustomerProfile(token);
 
@@ -115,21 +112,21 @@ export default function BookingPageDetails({ branchId, initialData, onConfirmBoo
 
         let phone = String(profile.phone || "").replace(/\D/g, "");
 
-        if (phone.length === 12 && phone.startsWith("91")) {
+        if (phone.startsWith("91") && phone.length === 12) {
           phone = phone.slice(2);
         }
 
-        if (phone.length === 11 && phone.startsWith("0")) {
+        if (phone.startsWith("0") && phone.length === 11) {
           phone = phone.slice(1);
         }
 
         updateForm("name", profile.name || "");
         updateForm("email", profile.email || "");
         updateForm("phone", phone);
-
       } catch (error) {
         console.error(
           "Customer profile error:",
+          error.response?.status,
           error.response?.data || error.message
         );
       }
@@ -140,7 +137,7 @@ export default function BookingPageDetails({ branchId, initialData, onConfirmBoo
     return () => {
       isMounted = false;
     };
-  }, [updateForm]);
+  }, [branchId]);
   /* ---------------- Receipt popup ---------------- */
   const [receiptOpen, setReceiptOpen] = useState(false);
 
@@ -572,6 +569,7 @@ export default function BookingPageDetails({ branchId, initialData, onConfirmBoo
           onClose={() => setReceiptOpen(false)}
           result={bookingResult}
           money={money}
+          businessName={businessName}
         />
       )}
 

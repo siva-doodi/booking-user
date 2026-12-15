@@ -56,10 +56,27 @@ export async function requestLoginOtp(identifier) {
   });
 }
 
+
 export async function verifyLoginOtp(identifier, otp) {
-  return authRequest("verify-otp", {
+  const result = await authRequest("verify-otp", {
     identifier,
     role: "customer",
     otp,
   });
+
+  // Save customer authentication tokens
+  if (result.access_token) {
+    localStorage.setItem("access_token", result.access_token);
+  }
+
+  if (result.refresh_token) {
+    localStorage.setItem("refresh_token", result.refresh_token);
+  }
+
+  // Save customer information if needed
+  if (result.user) {
+    localStorage.setItem("customer_user", JSON.stringify(result.user));
+  }
+
+  return result;
 }
