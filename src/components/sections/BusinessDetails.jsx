@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import BookingSummary from "../booking/BookingSummary";
 import { Photo, StarIcon, CheckIcon, ChevronLeft } from "../booking/BookingUI";
 import useBookingPage from "@/hook/useBookingPage";
-
+import { getCustomerProfile } from "@/services/businessDetails";
 // Booking steps are split into separate JavaScript chunks.
 // Only the currently rendered step is loaded.
 const Service = dynamic(() => import("../booking/Service"));
@@ -50,6 +50,7 @@ const descriptions = [
 
 export default function BookingPageDetails({ branchId, initialData, onConfirmBooking }) {
   const booking = useBookingPage({ branchId, initialData, onConfirmBooking });
+  // Automatically fill logged-in customer's profile details
 
   const {
     step,
@@ -96,7 +97,50 @@ export default function BookingPageDetails({ branchId, initialData, onConfirmBoo
     money,
     formatTime,
   } = booking;
+  useEffect(() => {
+    let isMounted = true;
 
+    const fetchCustomerProfile = async () => {
+      try {
+        const token = localStorage.getItem("access_token");
+
+        if (!token) {
+          console.log("Customer is not logged in");
+          return;
+        }
+
+        const profile = await getCustomerProfile(token);
+
+        if (!isMounted || !profile) return;
+
+        let phone = String(profile.phone || "").replace(/\D/g, "");
+
+        if (phone.length === 12 && phone.startsWith("91")) {
+          phone = phone.slice(2);
+        }
+
+        if (phone.length === 11 && phone.startsWith("0")) {
+          phone = phone.slice(1);
+        }
+
+        updateForm("name", profile.name || "");
+        updateForm("email", profile.email || "");
+        updateForm("phone", phone);
+
+      } catch (error) {
+        console.error(
+          "Customer profile error:",
+          error.response?.data || error.message
+        );
+      }
+    };
+
+    fetchCustomerProfile();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [updateForm]);
   /* ---------------- Receipt popup ---------------- */
   const [receiptOpen, setReceiptOpen] = useState(false);
 
@@ -243,108 +287,107 @@ export default function BookingPageDetails({ branchId, initialData, onConfirmBoo
     <main className="w-full bg-[#f6f8fc] pb-28 lg:pb-12">
       {/* ---------- Hero banner ---------- */}
 
-<section
-  ref={heroRef}
-  className="relative isolate overflow-hidden bg-gradient-to-b from-[#fce7f3] via-[#f3e8ff] to-[#f6f8fc] lg:min-h-[285px] lg:pb-16"
->
-  {/* Desktop cover image */}
-  {images.length > 0 && (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-y-0 right-0 hidden w-[58%] overflow-hidden lg:block"
-    >
-      <img
-        src={images[1] || images[0]}
-        alt=""
-        loading="eager"
-        className="absolute inset-0 h-full w-full object-cover object-top"
-        style={{
-          objectPosition: "center 20%",
-        }}
-      />
+      <section
+        ref={heroRef}
+        className="relative isolate overflow-hidden bg-gradient-to-b from-[#fce7f3] via-[#f3e8ff] to-[#f6f8fc] lg:min-h-[285px] lg:pb-16"
+      >
+        {/* Desktop cover image */}
+        {images.length > 0 && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 hidden w-[58%] overflow-hidden lg:block"
+          >
+            <img
+              src={images[1] || images[0]}
+              alt=""
+              loading="eager"
+              className="absolute inset-0 h-full w-full object-cover object-top"
+              style={{
+                objectPosition: "center 20%",
+              }}
+            />
 
-      {/* Smooth fade towards the text */}
-      <div className="absolute inset-0 bg-gradient-to-r from-[#f5eafa] via-[#f5eafa]/70 via-25% to-transparent" />
+            {/* Smooth fade towards the text */}
+            <div className="absolute inset-0 bg-gradient-to-r from-[#f5eafa] via-[#f5eafa]/70 via-25% to-transparent" />
 
-      {/* Bottom fade */}
-      <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#f6f8fc] to-transparent" />
-    </div>
-  )}
+            {/* Bottom fade */}
+            <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#f6f8fc] to-transparent" />
+          </div>
+        )}
 
-  {/* Header content */}
-  <div className="relative z-10 mx-auto w-full max-w-[1628px] px-4 pt-5 sm:px-6 sm:pt-8 lg:px-10 lg:pt-8 2xl:px-20">
+        {/* Header content */}
+        <div className="relative z-10 mx-auto w-full max-w-[1628px] px-4 pt-5 sm:px-6 sm:pt-8 lg:px-10 lg:pt-8 2xl:px-20">
 
-    {/* Back link */}
-    <Link
-      href="/"
-      className="inline-flex items-center gap-1 text-sm font-medium text-[#134a8e] transition hover:underline"
-    >
-      <ChevronLeft />
-      Back to home
-    </Link>
+          {/* Back link */}
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1 text-sm font-medium text-[#134a8e] transition hover:underline"
+          >
+            <ChevronLeft />
+            Back to home
+          </Link>
 
-    {/* Mobile / tablet gallery */}
-    <div className="lg:hidden">
-      <BookingMobileGallery
-        images={images}
-        name={businessName}
-        onOpen={setLightbox}
-        viewerOpen={lightbox !== null}
-      />
-    </div>
+          {/* Mobile / tablet gallery */}
+          <div className="lg:hidden">
+            <BookingMobileGallery
+              images={images}
+              name={businessName}
+              onOpen={setLightbox}
+              viewerOpen={lightbox !== null}
+            />
+          </div>
 
-    {/* Page heading */}
-    <div className="mt-4 max-w-[650px] pb-7 lg:mt-8 lg:pb-8">
+          {/* Page heading */}
+          <div className="mt-4 max-w-[650px] pb-7 lg:mt-8 lg:pb-8">
 
-      <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl lg:text-[44px] lg:leading-[1.15]">
-        Book your appointment
-      </h1>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl lg:text-[44px] lg:leading-[1.15]">
+              Book your appointment
+            </h1>
 
-      <p className="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base lg:mt-3 lg:text-xl">
-        You’re booking{" "}
-        <span className="font-semibold text-slate-900">
-          {selectedService ? selectedService.name : "a service"}
-        </span>{" "}
-        at {businessName}
-      </p>
-
-      {/* Rating and location */}
-      {(rating || area) && (
-        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-
-          {rating ? (
-            <p className="flex items-center gap-1.5 rounded-md bg-emerald-600 px-2.5 py-1 text-sm font-bold text-white">
-              <StarIcon className="h-3.5 w-3.5 text-white" />
-
-              {rating}
-
-              {reviews ? (
-                <span className="text-xs font-medium text-white/85">
-                  ({Number(reviews).toLocaleString("en-IN")} reviews)
-                </span>
-              ) : null}
+            <p className="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base lg:mt-3 lg:text-xl">
+              You’re booking{" "}
+              <span className="font-semibold text-slate-900">
+                {selectedService ? selectedService.name : "a service"}
+              </span>{" "}
+              at {businessName}
             </p>
-          ) : null}
 
-          {area && (
-            <p className="text-xs text-slate-500 sm:text-sm">
-              {area}
-            </p>
-          )}
+            {/* Rating and location */}
+            {(rating || area) && (
+              <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+
+                {rating ? (
+                  <p className="flex items-center gap-1.5 rounded-md bg-emerald-600 px-2.5 py-1 text-sm font-bold text-white">
+                    <StarIcon className="h-3.5 w-3.5 text-white" />
+
+                    {rating}
+
+                    {reviews ? (
+                      <span className="text-xs font-medium text-white/85">
+                        ({Number(reviews).toLocaleString("en-IN")} reviews)
+                      </span>
+                    ) : null}
+                  </p>
+                ) : null}
+
+                {area && (
+                  <p className="text-xs text-slate-500 sm:text-sm">
+                    {area}
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
         </div>
-      )}
-    </div>
-  </div>
-</section>
+      </section>
 
 
       {/* ---------- Sticky compact banner ---------- */}
       <div
-        className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${
-          showStickyBanner
-            ? "translate-y-0 opacity-100"
-            : "pointer-events-none -translate-y-full opacity-0"
-        }`}
+        className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${showStickyBanner
+          ? "translate-y-0 opacity-100"
+          : "pointer-events-none -translate-y-full opacity-0"
+          }`}
         aria-hidden={!showStickyBanner}
       >
         <div className="border-b border-[#DAE2EC] bg-white/95 shadow-[0_8px_24px_-18px_rgba(15,35,75,0.35)] backdrop-blur-xl">
@@ -410,20 +453,18 @@ export default function BookingPageDetails({ branchId, initialData, onConfirmBoo
                       className="flex shrink-0 cursor-pointer items-center gap-2 disabled:cursor-default"
                     >
                       <span
-                        className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold transition ${
-                          i < step
-                            ? "bg-[#134a8e] text-white"
-                            : i === step
-                              ? "bg-[#134a8e] text-white ring-4 ring-[#134a8e]/15"
-                              : "bg-slate-100 text-slate-400"
-                        }`}
+                        className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold transition ${i < step
+                          ? "bg-[#134a8e] text-white"
+                          : i === step
+                            ? "bg-[#134a8e] text-white ring-4 ring-[#134a8e]/15"
+                            : "bg-slate-100 text-slate-400"
+                          }`}
                       >
                         {i < step ? <CheckIcon /> : i + 1}
                       </span>
                       <span
-                        className={`whitespace-nowrap text-sm font-semibold ${
-                          i <= step ? "text-slate-900" : "text-slate-400"
-                        }`}
+                        className={`whitespace-nowrap text-sm font-semibold ${i <= step ? "text-slate-900" : "text-slate-400"
+                          }`}
                       >
                         {label}
                       </span>
@@ -451,9 +492,8 @@ export default function BookingPageDetails({ branchId, initialData, onConfirmBoo
                       disabled={i > step}
                       aria-label={`Go to ${item} step`}
                       onClick={() => goTo(i)}
-                      className={`h-1 flex-1 rounded-full transition-colors disabled:cursor-default ${
-                        i <= step ? "bg-[#134a8e]" : "bg-slate-200"
-                      }`}
+                      className={`h-1 flex-1 rounded-full transition-colors disabled:cursor-default ${i <= step ? "bg-[#134a8e]" : "bg-slate-200"
+                        }`}
                     />
                   ))}
                 </div>

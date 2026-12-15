@@ -91,3 +91,14 @@ export const cancelCustomerBooking = async (
 
   return response.data;
 };
+
+export const getCustomerProfile = async (token) => {
+  const response = await axiosInstance.get("/customer/my-profile", {
+    headers: {
+      Accept: "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  return response.data;
+};
