@@ -1,22 +1,16 @@
-
 "use client";
-
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-
 import LoginModal from "@/components/common/LoginModal";
 import useCustomerBookings from "@/hook/useCustomerBookings";
 import { cancelCustomerBooking } from "@/services/businessDetails";
-
 /* ---------------------------------- Data ---------------------------------- */
-
 const tabs = [
   { key: "upcoming", label: "Upcoming" },
   { key: "completed", label: "Completed" },
   { key: "cancelled", label: "Cancelled" },
 ];
-
 const statusStyle = {
   upcoming: {
     label: "Confirmed",
@@ -86,7 +80,7 @@ const normalizeBooking = (booking, selectedTab) => ({
   id: booking.appointment_number || booking.appointment_id,
   appointmentId: booking.appointment_id,
 
-  business: booking.business?.business_name || "Business",
+  business: booking.branch?.name || "Business",
 
   service: booking.service?.service_name || "Service",
 

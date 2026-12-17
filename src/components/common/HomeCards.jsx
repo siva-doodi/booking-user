@@ -33,8 +33,7 @@ function LocationIcon() {
 function ServiceItem({ item }) {
   const {
     branch_id,
-    business_name,
-    branch_name,
+    name,
     branch_image,
     business_image,
     category_name,
@@ -67,7 +66,7 @@ function ServiceItem({ item }) {
           >
             <Image
               src={image}
-              alt={business_name || "Business"}
+              alt={name || "Business"}
               fill
               sizes="(max-width: 479px) 44vw, (max-width: 639px) 34vw, (max-width: 1023px) 33vw, 25vw"
               loading="lazy"
@@ -76,7 +75,7 @@ function ServiceItem({ item }) {
           </Link>
         ) : (
           <div className="flex h-full w-full items-center justify-center text-sm font-medium text-[#134a8e]">
-            {business_name}
+            {name}
           </div>
         )}
       </div>
@@ -89,7 +88,7 @@ function ServiceItem({ item }) {
             href={href}
             className="truncate hover:text-[#134a8e] focus-visible:outline-none focus-visible:underline"
           >
-            {business_name}
+            {name}
           </Link>
         </h3>
 
