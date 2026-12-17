@@ -29,9 +29,7 @@ const BookingGallerySide = dynamic(
 const Lightbox = dynamic(() => import("../booking/Lightbox"));
 const LoginModal = dynamic(() => import("../common/LoginModal"));
 const BookingReceipt = dynamic(() => import("../booking/BookingReceipt"));
-
 const steps = ["Service", "Provider", "Date & time", "Your details", "Review"];
-
 const headings = [
   "Choose a service",
   "Choose a provider",
@@ -47,7 +45,6 @@ const descriptions = [
   "We will use these details to confirm your booking.",
   "Check everything before confirming.",
 ];
-
 export default function BookingPageDetails({ branchId, initialData, onConfirmBooking }) {
   const booking = useBookingPage({ branchId, initialData, onConfirmBooking });
   // Automatically fill logged-in customer's profile details

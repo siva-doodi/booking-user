@@ -44,7 +44,7 @@ export default function DateTime({
     const start = new Date();
     start.setHours(0, 0, 0, 0);
 
-    return Array.from({ length: 14 }, (_, i) => {
+    return Array.from({ length: 7 }, (_, i) => {
       const day = new Date(start);
       day.setDate(start.getDate() + i);
       return day;

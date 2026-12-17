@@ -81,6 +81,7 @@ function ServiceItem({ item }) {
         <h3 className="line-clamp-2  text-[13px] font-semibold leading-tight text-slate-900 sm:text-[15px]">
           <Link
             href={href}
+            title={name || ""}
             className="truncate hover:text-[#134a8e] focus-visible:outline-none focus-visible:underline"
           >
             {name}
@@ -111,7 +112,8 @@ function ServiceItem({ item }) {
         {/* Branch details */}
         <p className="mt-1.5 flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
           <LocationIcon />
-          <span className="truncate">{address}</span>
+          <span title={address || ""}
+            className="truncate cursor-help">{address}</span>
         </p>
 
         {/* Book Link */}
