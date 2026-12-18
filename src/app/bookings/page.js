@@ -54,69 +54,47 @@ const formatDate = (date, options) => {
 
 const formatTime = (time) => {
   if (!time) return "";
-
   const value = String(time).trim();
-
   if (/AM|PM/i.test(value)) {
     return value;
   }
-
   const [hours, minutes] = value.split(":").map(Number);
-
   if (Number.isNaN(hours) || Number.isNaN(minutes)) {
     return value;
   }
-
   const period = hours >= 12 ? "PM" : "AM";
   const formattedHours = hours % 12 || 12;
-
   return `${formattedHours}:${String(minutes).padStart(2, "0")} ${period}`;
 };
-
-/*
-  Convert API booking response into the format used by the booking card.
-*/
-
 const normalizeBooking = (booking, selectedTab) => ({
-    id: booking.appointment_number || booking.appointment_id,
-    appointmentId: booking.appointment_id,
+  id: booking.appointment_number || booking.appointment_id,
+  appointmentId: booking.appointment_id,
+  business: booking.branch?.name || "Business",
+  service: booking.service?.name || "Service",
+  serviceImage: booking.service?.service_image || "",
+  provider: booking.staff?.name || "Not assigned",
+  providerImage: booking.staff?.staff_image || "",
+  date: booking.appointment_date,
+  startTime: booking.start_time || "",
+  endTime: booking.end_time || "",
+  price: booking.price || 0,
+  currency: booking.currency || "INR",
+  area: [
+    booking.branch?.address,
+    booking.branch?.city,
+    booking.branch?.state,
+  ]
+    .filter(Boolean)
+    .join(", "),
 
-    business: booking.branch?.name || "Business",
+  status: selectedTab,
 
-    service: booking.service?.name || "Service",
+  paymentStatus: booking.payment?.payment_status || "unpaid",
+  paymentMode: booking.payment?.payment_mode || "",
 
-    serviceImage: booking.service?.service_image || "",
-
-    provider: booking.staff?.name || "Not assigned",
-
-    providerImage: booking.staff?.staff_image || "",
-
-    date: booking.appointment_date,
-
-    startTime: booking.start_time || "",
-    endTime: booking.end_time || "",
-
-    price: booking.price ?? 0,
-    currency: booking.currency || "INR",
-
-    area: [
-        booking.branch?.address,
-        booking.branch?.city,
-        booking.branch?.state,
-        booking.branch?.country,
-    ]
-        .filter(Boolean)
-        .join(", "),
-
-    status: booking.status || selectedTab,
-
-    paymentStatus: booking.payment?.payment_status || "unpaid",
-    paymentMode: booking.payment?.payment_mode || "",
-
-    canCancel: Boolean(booking.can_cancel),
-    canReschedule: Boolean(booking.can_reschedule),
+  canCancel: Boolean(booking.can_cancel),
+  canReschedule: Boolean(booking.can_reschedule),
 });
-
 
 /* ---------------------------------- Icons --------------------------------- */
 
@@ -191,7 +169,7 @@ function BookingCard({ booking, onCancel }) {
   const s = statusStyle[b.status] || statusStyle.upcoming;
 
   return (
-    <article className="flex flex-col rounded-md border border-[#DAE2EC] bg-white transition hover:shadow-[0_12px_28px_-16px_rgba(19,74,142,0.35)]">
+<article className="flex min-w-0 w-full flex-col overflow-hidden rounded-md border border-[#DAE2EC] bg-white transition hover:shadow-[0_12px_28px_-16px_rgba(19,74,142,0.35)]">
       {/* Top bar */}
       <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-2.5">
         <span
@@ -210,7 +188,7 @@ function BookingCard({ booking, onCancel }) {
       </div>
 
       {/* Body */}
-      <div className="flex gap-4 p-4">
+      <div className="flex min-w-0 gap-3 p-3 sm:gap-4 sm:p-4">
         <div
           className={`flex h-[72px] w-16 shrink-0 flex-col items-center justify-center rounded-md ${s.tile}`}
         >
@@ -227,7 +205,7 @@ function BookingCard({ booking, onCancel }) {
           </span>
         </div>
 
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 overflow-hidden">
           <h3 className="truncate text-base font-bold text-slate-900">
             {b.business}
           </h3>
@@ -236,8 +214,8 @@ function BookingCard({ booking, onCancel }) {
             {b.service}
           </p>
 
-          <ul className="mt-2 space-y-1 text-[13px] text-slate-500">
-            <li className="flex items-center gap-1.5">
+          <ul className="mt-2 min-w-0 space-y-1 text-[13px] text-slate-500">
+            <li className="flex min-w-0 items-start gap-1.5">
               <ClockIcon />
 
               <span>
@@ -251,12 +229,12 @@ function BookingCard({ booking, onCancel }) {
               </span>
             </li>
 
-            <li className="flex items-center gap-1.5">
+          <li className="flex min-w-0 items-start gap-1.5">
               <UserIcon />
               <span className="truncate">{b.provider}</span>
             </li>
 
-            <li className="flex items-center gap-1.5">
+           <li className="flex min-w-0 items-start gap-1.5">
               <PinIcon />
               <span className="truncate">
                 {b.area || "Location not available"}
@@ -281,7 +259,7 @@ function BookingCard({ booking, onCancel }) {
       </div>
 
       {/* Actions */}
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-4 py-3">
+      <div className="mt-auto flex min-w-0 flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-3 py-3 sm:px-4">
         {b.status === "upcoming" && (
           <div className="flex w-full items-center gap-2 sm:w-auto">
             {b.canCancel ? (
@@ -877,7 +855,7 @@ export default function BookingsPage() {
 
           {/* Booking cards */}
           {!loading && !error && bookings.length > 0 && (
-            <div className="grid gap-4 lg:grid-cols-2">
+<div className="grid w-full min-w-0 grid-cols-1 gap-4 lg:grid-cols-2">
               {bookings.map((booking) => (
                 <BookingCard
                   key={booking.appointmentId}
