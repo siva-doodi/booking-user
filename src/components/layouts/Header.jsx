@@ -309,7 +309,7 @@ export default function Header({ city = "Hyderabad" }) {
               onClick={handleBookingsClick}
               aria-label="My bookings"
               title="My bookings"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#e8eef9] text-[#134a8e] transition hover:bg-[#dbe5f6]"
+              className="cursor-pointer flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#e8eef9] text-[#134a8e] transition hover:bg-[#dbe5f6]"
             >
               <BookingsIcon className="h-5 w-5" />
             </button>
@@ -320,7 +320,7 @@ export default function Header({ city = "Hyderabad" }) {
               onClick={handleProfileClick}
               aria-label="My profile"
               title="My profile"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-[#DAE2EC] bg-white text-[#134a8e] transition hover:bg-[#e8eef9]"
+              className="cursor-pointer flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-[#DAE2EC] bg-white text-[#134a8e] transition hover:bg-[#e8eef9]"
             >
               <ProfileIcon className="h-5 w-5" />
             </button>

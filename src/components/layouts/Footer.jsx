@@ -1,4 +1,5 @@
 import Link from "next/link";
+import LiveLocation from "../common/LiveLocation";
 
 const columns = [
   {
@@ -17,8 +18,6 @@ const columns = [
     title: "Company",
     links: [
       { label: "About us", href: "/about" },
-      { label: "Careers", href: "/careers" },
-      { label: "Blog", href: "/blog" },
       { label: "Contact us", href: "/contact" },
     ],
   },
@@ -155,7 +154,7 @@ export default function Footer() {
               <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z" />
               <circle cx="12" cy="9.5" r="2.5" />
             </SmallIcon>
-            Hyderabad, Telangana
+            <LiveLocation fallback="Hyderabad, Telangana" />
           </p>
         </div>
       </div>
