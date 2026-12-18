@@ -1,4 +1,3 @@
-
 import { getBusinessDetails } from "@/services/businessDetails";
 import BookingPageDetails from "@/components/sections/BusinessDetails";
 

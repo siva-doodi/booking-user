@@ -86,6 +86,7 @@ export default function BookingFlow({ business, services, providers }) {
         slot={slot}
         email={form.email}
         bookingId={bookingId}
+        customer={bookingResult?.customer_details}
       />
     );
   }

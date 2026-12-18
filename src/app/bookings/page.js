@@ -76,44 +76,47 @@ const formatTime = (time) => {
 /*
   Convert API booking response into the format used by the booking card.
 */
+
 const normalizeBooking = (booking, selectedTab) => ({
-  id: booking.appointment_number || booking.appointment_id,
-  appointmentId: booking.appointment_id,
+    id: booking.appointment_number || booking.appointment_id,
+    appointmentId: booking.appointment_id,
 
-  business: booking.branch?.name || "Business",
+    business: booking.branch?.name || "Business",
 
-  service: booking.service?.service_name || "Service",
+    service: booking.service?.name || "Service",
 
-  serviceImage: booking.service?.service_image || "",
+    serviceImage: booking.service?.service_image || "",
 
-  provider: booking.staff?.staff_name || "Not assigned",
+    provider: booking.staff?.name || "Not assigned",
 
-  providerImage: booking.staff?.staff_image || "",
+    providerImage: booking.staff?.staff_image || "",
 
-  date: booking.appointment_date,
+    date: booking.appointment_date,
 
-  startTime: booking.start_time || "",
-  endTime: booking.end_time || "",
+    startTime: booking.start_time || "",
+    endTime: booking.end_time || "",
 
-  price: booking.price || 0,
-  currency: booking.currency || "INR",
+    price: booking.price ?? 0,
+    currency: booking.currency || "INR",
 
-  area: [
-    booking.branch?.address,
-    booking.branch?.city,
-    booking.branch?.state,
-  ]
-    .filter(Boolean)
-    .join(", "),
+    area: [
+        booking.branch?.address,
+        booking.branch?.city,
+        booking.branch?.state,
+        booking.branch?.country,
+    ]
+        .filter(Boolean)
+        .join(", "),
 
-  status: selectedTab,
+    status: booking.status || selectedTab,
 
-  paymentStatus: booking.payment?.payment_status || "unpaid",
-  paymentMode: booking.payment?.payment_mode || "",
+    paymentStatus: booking.payment?.payment_status || "unpaid",
+    paymentMode: booking.payment?.payment_mode || "",
 
-  canCancel: Boolean(booking.can_cancel),
-  canReschedule: Boolean(booking.can_reschedule),
+    canCancel: Boolean(booking.can_cancel),
+    canReschedule: Boolean(booking.can_reschedule),
 });
+
 
 /* ---------------------------------- Icons --------------------------------- */
 
@@ -183,25 +186,22 @@ const CheckIcon = () => (
 const outlineBtn =
   "flex h-9 flex-1 items-center justify-center rounded-md border px-4 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134a8e]/40 sm:flex-none";
 
-
 function BookingCard({ booking, onCancel }) {
   const b = booking;
   const s = statusStyle[b.status] || statusStyle.upcoming;
 
   return (
-    <article className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-[#DAE2EC] bg-white transition hover:shadow-[0_12px_28px_-16px_rgba(19,74,142,0.35)]">
-
+    <article className="flex flex-col rounded-md border border-[#DAE2EC] bg-white transition hover:shadow-[0_12px_28px_-16px_rgba(19,74,142,0.35)]">
       {/* Top bar */}
-      <div className="flex min-w-0 items-center justify-between gap-2 border-b border-slate-100 px-3 py-3 sm:px-4">
-
+      <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-2.5">
         <span
-          className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold sm:text-xs ${s.chip}`}
+          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${s.chip}`}
         >
           <span className={`h-1.5 w-1.5 rounded-full ${s.dot}`} />
           {s.label}
         </span>
 
-        <span className="min-w-0 truncate text-right text-[11px] text-slate-500 sm:text-xs">
+        <span className="text-xs text-slate-500">
           ID{" "}
           <span className="font-semibold tracking-wide text-slate-700">
             {b.id}
@@ -209,46 +209,38 @@ function BookingCard({ booking, onCancel }) {
         </span>
       </div>
 
-      {/* Booking body */}
-      <div className="flex min-w-0 gap-3 p-3 sm:gap-4 sm:p-4">
-
-        {/* Date tile */}
+      {/* Body */}
+      <div className="flex gap-4 p-4">
         <div
-          className={`flex h-[68px] w-[54px] shrink-0 flex-col items-center justify-center rounded-md sm:h-[76px] sm:w-[66px] ${s.tile}`}
+          className={`flex h-[72px] w-16 shrink-0 flex-col items-center justify-center rounded-md ${s.tile}`}
         >
-          <span className="text-[10px] font-semibold uppercase tracking-wide opacity-80 sm:text-[11px]">
+          <span className="text-[11px] font-semibold uppercase tracking-wide opacity-80">
             {formatDate(b.date, { weekday: "short" })}
           </span>
 
-          <span className="text-xl font-bold leading-tight sm:text-2xl">
+          <span className="text-2xl font-bold leading-none">
             {parseDate(b.date).getDate()}
           </span>
 
-          <span className="text-[10px] font-medium opacity-80 sm:text-[11px]">
+          <span className="mt-0.5 text-[11px] font-medium opacity-80">
             {formatDate(b.date, { month: "short" })}
           </span>
         </div>
 
-        {/* Details */}
         <div className="min-w-0 flex-1">
-
-          <h3 className="break-words text-sm font-bold leading-snug text-slate-900 sm:text-base">
+          <h3 className="truncate text-base font-bold text-slate-900">
             {b.business}
           </h3>
 
-          <p className="mt-1 break-words text-xs leading-snug text-slate-600 sm:text-sm">
+          <p className="mt-0.5 line-clamp-1 text-sm text-slate-600">
             {b.service}
           </p>
 
-          {/* Appointment information */}
-          <ul className="mt-3 space-y-2 text-[12px] leading-relaxed text-slate-500 sm:text-[13px]">
+          <ul className="mt-2 space-y-1 text-[13px] text-slate-500">
+            <li className="flex items-center gap-1.5">
+              <ClockIcon />
 
-            <li className="flex min-w-0 items-start gap-2">
-              <span className="mt-0.5 shrink-0">
-                <ClockIcon />
-              </span>
-
-              <span className="min-w-0 break-words">
+              <span>
                 {formatDate(b.date, {
                   month: "short",
                   day: "numeric",
@@ -259,83 +251,60 @@ function BookingCard({ booking, onCancel }) {
               </span>
             </li>
 
-            <li className="flex min-w-0 items-start gap-2">
-              <span className="mt-0.5 shrink-0">
-                <UserIcon />
-              </span>
-
-              <span className="min-w-0 break-words">
-                {b.provider}
-              </span>
+            <li className="flex items-center gap-1.5">
+              <UserIcon />
+              <span className="truncate">{b.provider}</span>
             </li>
 
-            <li className="flex min-w-0 items-start gap-2">
-              <span className="mt-0.5 shrink-0">
-                <PinIcon />
-              </span>
-
-              <span className="min-w-0 break-words">
+            <li className="flex items-center gap-1.5">
+              <PinIcon />
+              <span className="truncate">
                 {b.area || "Location not available"}
               </span>
             </li>
-
           </ul>
-        </div>
-      </div>
 
-      {/* Payment details */}
-      <div className="mx-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-md bg-[#f6f8fc] px-3 py-2.5 sm:mx-4">
-
-        <div>
-          <p className="text-[11px] text-slate-500">
-            {b.status === "upcoming" ? "Pay at venue" : "Amount"}
+          <p className="mt-2.5 text-sm text-slate-500">
+            {b.status === "upcoming" ? "Pay at venue " : "Amount "}
+            <span className="font-bold text-slate-900">
+              {money(b.price, b.currency)}
+            </span>
           </p>
 
-          <p className="mt-0.5 text-base font-bold text-slate-900">
-            {money(b.price, b.currency)}
-          </p>
-        </div>
-
-        <div className="text-right">
-          <p className="text-[11px] text-slate-500">
-            Payment status
-          </p>
-
-          <p className="mt-0.5 text-xs font-semibold capitalize text-slate-700">
-            {String(b.paymentStatus).replaceAll("_", " ")}
+          <p className="mt-1 text-xs text-slate-500">
+            Payment:{" "}
+            <span className="font-medium capitalize text-slate-700">
+              {String(b.paymentStatus).replaceAll("_", " ")}
+            </span>
           </p>
         </div>
-
       </div>
 
       {/* Actions */}
-      <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 p-3 sm:justify-between sm:px-4 sm:py-3">
-
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-4 py-3">
         {b.status === "upcoming" && (
-          <div className="w-full">
-
+          <div className="flex w-full items-center gap-2 sm:w-auto">
             {b.canCancel ? (
               <button
                 type="button"
                 onClick={() => onCancel(b)}
-                className="flex h-10 w-full items-center justify-center rounded-md border border-rose-200 px-4 text-sm font-semibold text-rose-600 transition hover:border-rose-300 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/40 sm:w-auto"
+                className={`${outlineBtn} w-full border-rose-200 text-rose-600 hover:border-rose-300 hover:bg-rose-50 sm:w-auto`}
               >
                 <TrashIcon />
                 <span className="ml-2">Cancel booking</span>
               </button>
             ) : (
-              <p className="text-xs leading-relaxed text-slate-500">
+              <p className="text-xs text-slate-500">
                 Cancellation is not available for this booking.
               </p>
             )}
-
           </div>
         )}
 
         {b.status === "completed" && (
           <Link
             href="/booking"
-            className="flex h-10 w-full items-center justify-center rounded-md bg-[#134a8e] px-5 text-sm font-semibold text-white transition hover:bg-[#0f3b72] sm:w-auto"
+            className="flex h-9 w-full items-center justify-center rounded-md bg-[#134a8e] px-5 text-sm font-semibold text-white transition hover:bg-[#0f3b72] sm:w-auto"
           >
             Book again
           </Link>
@@ -343,25 +312,22 @@ function BookingCard({ booking, onCancel }) {
 
         {b.status === "cancelled" && (
           <>
-            <p className="w-full text-xs text-slate-500 sm:flex-1">
+            <p className="text-[13px] text-slate-500">
               This booking was cancelled.
             </p>
 
             <Link
               href="/booking"
-              className="flex h-10 w-full items-center justify-center rounded-md bg-[#134a8e] px-5 text-sm font-semibold text-white transition hover:bg-[#0f3b72] sm:w-auto"
+              className="flex h-9 w-full items-center justify-center rounded-md bg-[#134a8e] px-5 text-sm font-semibold text-white transition hover:bg-[#0f3b72] sm:w-auto"
             >
               Book again
             </Link>
           </>
         )}
-
       </div>
-
     </article>
   );
 }
-
 
 /* --------------------------- Login required screen ------------------------- */
 
