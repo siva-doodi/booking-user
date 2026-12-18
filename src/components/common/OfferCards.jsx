@@ -1,4 +1,3 @@
-
 "use client";
 
 const offers = [
@@ -56,9 +55,9 @@ export default function OfferCards() {
             [scrollbar-width:none]
             [&::-webkit-scrollbar]:hidden
             sm:-mx-6 sm:scroll-px-6 sm:gap-4 sm:px-6
-            md:mx-0 md:grid md:grid-cols-2
-            md:overflow-visible md:px-0 md:pb-0
-            xl:grid-cols-3 xl:gap-5
+            lg:mx-0 lg:grid lg:grid-cols-3
+            lg:overflow-visible lg:px-0 lg:pb-0
+            lg:gap-4 xl:gap-5
           "
         >
           {offers.map((offer) => (
@@ -74,11 +73,11 @@ export default function OfferCards() {
                 transition duration-300
                 min-[480px]:min-w-[72%]
                 sm:min-h-[172px] sm:min-w-[58%]
-                md:min-w-0 md:col-span-1
+                lg:min-w-0
                 xl:col-span-1
-                md:hover:-translate-y-1
+                lg:hover:-translate-y-1
                 motion-reduce:transition-none
-                motion-reduce:md:hover:translate-y-0
+                motion-reduce:lg:hover:translate-y-0
               `}
             >
               {/* Background glow */}

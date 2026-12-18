@@ -16,7 +16,7 @@ export default function BookingGallerySide({ images = [], name = "", onOpen }) {
   const more = images.length - thumbs.length;
 
   return (
-    <aside className="hidden overflow-hidden rounded-xl border border-[#DAE2EC] bg-white p-3.5 shadow-[0_10px_30px_-22px_rgba(15,35,75,0.35)] xl:sticky xl:top-24 xl:col-start-1 xl:row-span-2 xl:row-start-1 xl:block">
+    <aside className="hidden overflow-hidden rounded-xl border border-[#DAE2EC] bg-white p-3.5 shadow-[0_10px_30px_-22px_rgba(15,35,75,0.35)] lg:sticky lg:top-24 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:block">
       {/* Main image */}
       {images.length > 0 && (
         <button

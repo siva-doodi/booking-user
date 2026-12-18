@@ -421,7 +421,7 @@ export default function BookingPageDetails({ branchId, initialData, onConfirmBoo
 
       {/* ---------- Cards ---------- */}
       <div className="relative mx-auto mt-5 w-full max-w-[1628px] px-4 sm:px-6 lg:-mt-16 lg:px-10 2xl:px-20">
-        <div className="grid gap-4 lg:grid-cols-[1fr_320px] lg:items-start lg:gap-4 xl:grid-cols-[260px_minmax(0,1fr)_300px] xl:gap-4">
+        <div className="grid gap-4 lg:grid-cols-[260px_minmax(0,1fr)_300px] lg:items-start lg:gap-4">
           {/* Photos + selected service (xl+) */}
           <BookingGallerySide
             images={images}
@@ -430,9 +430,9 @@ export default function BookingPageDetails({ branchId, initialData, onConfirmBoo
           />
 
           {/* Stepper + step card (become grid items on xl) */}
-          <div className="flex min-w-0 flex-col gap-4 xl:contents">
+          <div className="flex min-w-0 flex-col gap-4 lg:contents">
             {/* Stepper */}
-            <div className="rounded-xl border border-[#DAE2EC] bg-white p-4 shadow-[0_8px_24px_-20px_rgba(15,35,75,0.25)] sm:px-6 sm:py-5 xl:col-span-2 xl:col-start-2 xl:row-start-1">
+            <div className="rounded-xl border border-[#DAE2EC] bg-white p-4 shadow-[0_8px_24px_-20px_rgba(15,35,75,0.25)] sm:px-6 sm:py-5 lg:col-span-2 lg:col-start-2 lg:row-start-1">
               <ol className="hidden items-center sm:flex">
                 {steps.map((label, i) => (
                   <li
@@ -495,7 +495,7 @@ export default function BookingPageDetails({ branchId, initialData, onConfirmBoo
             </div>
 
             {/* Step card */}
-            <section className="rounded-xl border border-[#DAE2EC] bg-white p-4 shadow-[0_10px_30px_-24px_rgba(15,35,75,0.28)] sm:p-6 xl:col-start-2 xl:row-start-2">
+            <section className="rounded-xl border border-[#DAE2EC] bg-white p-4 shadow-[0_10px_30px_-24px_rgba(15,35,75,0.28)] sm:p-6 lg:col-start-2 lg:row-start-2">
               <h2 className="text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
                 {headings[step]}
               </h2>
